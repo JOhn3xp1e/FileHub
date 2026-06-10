@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Files, Moon, Sun, LayoutGrid } from 'lucide-react'
+import { Files, Moon, Sun, LayoutGrid, Menu } from 'lucide-react'
 
-export default function Header() {
+export default function Header({ onMenuClick }) {
   const [dark, setDark] = useState(false)
 
   useEffect(() => {
@@ -13,14 +13,23 @@ export default function Header() {
     <header className="bg-white dark:bg-[#0B1120] border-b border-slate-200 dark:border-slate-800">
       <div className="px-6 h-14 flex items-center justify-between">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-2.5">
-          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-            <Files size={16} className="text-white" />
-          </div>
-          <span className="text-slate-900 dark:text-white font-bold text-lg tracking-tight">
-            FileHub
-          </span>
-        </Link>
+        <div className="flex items-center gap-1.5">
+          <button
+            aria-label="Open menu"
+            onClick={onMenuClick}
+            className="lg:hidden w-9 h-9 -ml-2 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            <Menu size={18} />
+          </button>
+          <Link to="/" className="flex items-center gap-2.5">
+            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+              <Files size={16} className="text-white" />
+            </div>
+            <span className="text-slate-900 dark:text-white font-bold text-lg tracking-tight">
+              FileHub
+            </span>
+          </Link>
+        </div>
 
         {/* Navigation */}
         <nav className="hidden md:flex items-center gap-6">

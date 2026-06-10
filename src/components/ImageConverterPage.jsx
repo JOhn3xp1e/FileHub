@@ -178,7 +178,7 @@ export default function ImageConverterPage({
   return (
     <>
       <section className="pt-12 pb-8 px-6 text-center">
-        <h1 className="text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
           {title}
         </h1>
         <p className="mt-3 max-w-xl mx-auto text-slate-500 dark:text-slate-400">
@@ -271,7 +271,7 @@ export default function ImageConverterPage({
       {/* Files to convert */}
       {files.length > 0 && (
         <section className="max-w-5xl mx-auto px-6 pb-4">
-          <div className="flex items-center justify-between mb-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
               Files to Convert ({files.length})
             </h2>

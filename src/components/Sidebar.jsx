@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { NavLink } from 'react-router-dom'
 import {
   Files,
@@ -13,10 +14,12 @@ import {
   Minimize2,
   Layers,
   Scissors,
+  FileDown,
   Type,
   QrCode,
   History,
   Headphones,
+  X,
 } from 'lucide-react'
 
 const groups = [
@@ -45,6 +48,7 @@ const groups = [
     items: [
       { id: 'pdf-merge', label: 'PDF Merge', icon: Layers },
       { id: 'pdf-split', label: 'PDF Split', icon: Scissors },
+      { id: 'pdf-compress', label: 'PDF Compress', icon: FileDown },
     ],
   },
   {
@@ -56,9 +60,9 @@ const groups = [
   },
 ]
 
-export default function Sidebar() {
+function SidebarContent({ onNavigate }) {
   return (
-    <aside className="hidden lg:flex w-60 shrink-0 flex-col bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 overflow-y-auto">
+    <>
       {/* Brand */}
       <div className="px-4 pt-5 pb-2 flex items-center gap-3">
         <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
@@ -85,6 +89,7 @@ export default function Sidebar() {
               <NavLink
                 key={id}
                 to={`/${id}`}
+                onClick={onNavigate}
                 className={({ isActive }) =>
                   `w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
                     isActive
@@ -132,6 +137,52 @@ export default function Sidebar() {
           <span>API</span>
         </div>
       </div>
-    </aside>
+    </>
+  )
+}
+
+export default function Sidebar({ open, onClose }) {
+  // Close the mobile drawer with the Escape key
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
+  return (
+    <>
+      {/* Desktop rail */}
+      <aside className="hidden lg:flex w-60 shrink-0 flex-col bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 overflow-y-auto">
+        <SidebarContent />
+      </aside>
+
+      {/* Mobile drawer */}
+      <div
+        className={`lg:hidden fixed inset-0 z-50 ${open ? '' : 'pointer-events-none'}`}
+        aria-hidden={!open}
+      >
+        <div
+          onClick={onClose}
+          className={`absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
+            open ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+        <aside
+          className={`absolute inset-y-0 left-0 w-72 max-w-[85vw] flex flex-col bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 overflow-y-auto shadow-2xl transition-transform duration-300 ease-out ${
+            open ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          <button
+            aria-label="Close menu"
+            onClick={onClose}
+            className="absolute top-4 right-3 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            <X size={16} />
+          </button>
+          <SidebarContent onNavigate={onClose} />
+        </aside>
+      </div>
+    </>
   )
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Header from './components/Header'
 import Sidebar from './components/Sidebar'
@@ -8,6 +8,7 @@ import MediaConverterPage from './components/MediaConverterPage'
 import ImageCompressor from './components/ImageCompressor'
 import PdfTools from './components/PdfTools'
 import PdfSplit from './components/PdfSplit'
+import PdfCompress from './components/PdfCompress'
 import WordCounter from './components/WordCounter'
 import QrGenerator from './components/QrGenerator'
 
@@ -201,6 +202,13 @@ const tools = [
     element: <PdfSplit />,
   },
   {
+    id: 'pdf-compress',
+    title: 'Compress PDF Online — Reduce PDF File Size',
+    description:
+      'Shrink PDF files for email and uploads right in your browser. Choose lossless or strong compression. Free and private — no uploads.',
+    element: <PdfCompress />,
+  },
+  {
     id: 'word-counter',
     title: 'Word Counter — Count Words & Characters Online',
     description:
@@ -233,16 +241,18 @@ function ToolPage({ tool }) {
 function App() {
   const { pathname } = useLocation()
   const mainRef = useRef(null)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
 
   useEffect(() => {
     mainRef.current?.scrollTo(0, 0)
+    setSidebarOpen(false)
   }, [pathname])
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-[#0B1120]">
-      <Header />
+      <Header onMenuClick={() => setSidebarOpen(true)} />
       <div className="flex flex-1 overflow-hidden">
-        <Sidebar />
+        <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         <main ref={mainRef} className="flex-1 overflow-y-auto">
           <Routes>
             <Route path="/" element={<Navigate to="/pdf-merge" replace />} />
