@@ -37,6 +37,7 @@ export default function AudioCutter() {
   const [format, setFormat] = useState('original') // 'original' | 'mp3'
   const [cutting, setCutting] = useState(false)
   const [engineLoading, setEngineLoading] = useState(false)
+  const [engineProgress, setEngineProgress] = useState(0)
   const [result, setResult] = useState(null) // { blob, size, url, ext }
   const [error, setError] = useState('')
   const [dragActive, setDragActive] = useState(false)
@@ -120,7 +121,7 @@ export default function AudioCutter() {
     const outName = `cut-out.${outExt}`
     try {
       setEngineLoading(true)
-      const ffmpeg = await getFFmpeg()
+      const ffmpeg = await getFFmpeg((p) => setEngineProgress(p))
       setEngineLoading(false)
       try {
         await ffmpeg.writeFile(inName, await fetchFile(entry.file))
@@ -353,7 +354,7 @@ export default function AudioCutter() {
           {engineLoading && (
             <p className="mt-4 inline-flex items-center gap-2 text-xs text-blue-600 dark:text-blue-400">
               <Loader2 size={13} className="animate-spin" />
-              Loading engine (~31 MB) — first time only...
+              Loading engine ({Math.round(engineProgress * 100)}% of ~31 MB) — first time only...
             </p>
           )}
 

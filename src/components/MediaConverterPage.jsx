@@ -55,6 +55,7 @@ export default function MediaConverterPage({
   const [error, setError] = useState('')
   const [zipping, setZipping] = useState(false)
   const [engineState, setEngineState] = useState('cold') // cold | loading | ready
+  const [engineProgress, setEngineProgress] = useState(0)
   const inputRef = useRef(null)
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -69,7 +70,7 @@ export default function MediaConverterPage({
     queueRef.current = queueRef.current.then(async () => {
       try {
         setEngineState((s) => (s === 'ready' ? s : 'loading'))
-        const ffmpeg = await getFFmpeg()
+        const ffmpeg = await getFFmpeg((p) => setEngineProgress(p))
         setEngineState('ready')
         updateFile(entry.id, { status: 'converting', progress: 0 })
 
@@ -268,7 +269,8 @@ export default function MediaConverterPage({
         {engineState === 'loading' && (
           <p className="mt-4 inline-flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400">
             <Loader2 size={14} className="animate-spin" />
-            Loading conversion engine (~31 MB) — only needed the first time...
+            Loading conversion engine ({Math.round(engineProgress * 100)}% of ~31 MB) — only
+            needed the first time...
           </p>
         )}
 

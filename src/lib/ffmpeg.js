@@ -11,18 +11,20 @@ export { fetchFile } from '@ffmpeg/util'
 // A single shared instance is reused across tools — it can only run
 // one job at a time, so callers must queue their exec() calls.
 //
-// The multithreaded core (several times faster) is tried first when the
-// page is cross-origin isolated, but it is known to hang on load in some
-// environments — so the attempt has a hard timeout, falls back to the
-// single-threaded core, and the failure is remembered for a week so
-// users aren't made to wait out the timeout on every visit.
+// Loading strategy (the officially recommended ffmpeg.wasm pattern):
+// 1. Download core js/wasm/worker into blob URLs first, reporting real
+//    download progress. This avoids the cross-origin and worker-loading
+//    quirks that make direct-URL loading fail on some hosts/devices.
+// 2. Boot the engine from the blobs with a short timeout — at that point
+//    everything is local, so a slow boot means a hung boot.
+// 3. Try the multithreaded core first (needs cross-origin isolation),
+//    fall back to single-threaded, and remember an mt failure for a week.
 let ffmpegPromise = null
+let reportProgress = null
 
+const BOOT_TIMEOUT_MS = 15000
 const MT_FAILED_KEY = 'filehub-ffmpeg-mt-failed-at'
 const MT_RETRY_AFTER_MS = 7 * 24 * 60 * 60 * 1000
-// Locally the core loads in milliseconds, so a long timeout just hides a
-// hang; in production the 31MB download needs generous time on slow links.
-const MT_LOAD_TIMEOUT_MS = import.meta.env.DEV ? 8000 : 45000
 
 function mtRecentlyFailed() {
   try {
@@ -57,39 +59,70 @@ function withTimeout(promise, ms, label) {
   })
 }
 
-async function loadCore(FFmpeg, options, timeoutMs, label) {
+async function toBlobURL(url, mimeType, onProgress) {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`Failed to fetch ${url}: HTTP ${res.status}`)
+  const total = Number(res.headers.get('Content-Length')) || 0
+  if (!res.body || !total || !onProgress) {
+    const buffer = await res.arrayBuffer()
+    onProgress?.(1)
+    return URL.createObjectURL(new Blob([buffer], { type: mimeType }))
+  }
+  const reader = res.body.getReader()
+  const chunks = []
+  let received = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    chunks.push(value)
+    received += value.length
+    // Content-Length may be the compressed size; never report past 100%
+    onProgress(Math.min(1, received / total))
+  }
+  onProgress(1)
+  return URL.createObjectURL(new Blob(chunks, { type: mimeType }))
+}
+
+async function loadEngine(FFmpeg, mt) {
+  const urls = mt
+    ? { core: coreMtURL, wasm: wasmMtURL, worker: workerMtURL }
+    : { core: coreURL, wasm: wasmURL }
+
+  // The wasm dominates the download, so it alone drives the progress bar
+  const [core, wasm, worker] = await Promise.all([
+    toBlobURL(urls.core, 'text/javascript'),
+    toBlobURL(urls.wasm, 'application/wasm', (p) => reportProgress?.(p)),
+    urls.worker ? toBlobURL(urls.worker, 'text/javascript') : Promise.resolve(undefined),
+  ])
+
   const ffmpeg = new FFmpeg()
   try {
-    if (timeoutMs) {
-      await withTimeout(ffmpeg.load(options), timeoutMs, label)
-    } else {
-      await ffmpeg.load(options)
-    }
+    await withTimeout(
+      ffmpeg.load({ coreURL: core, wasmURL: wasm, workerURL: worker }),
+      BOOT_TIMEOUT_MS,
+      'Engine start'
+    )
     return ffmpeg
   } catch (err) {
-    // Clean up the worker so a hung load doesn't linger in the background
+    // Clean up the worker so a hung boot doesn't linger in the background
     try {
       ffmpeg.terminate()
     } catch {
-      /* never loaded far enough to need terminating */
+      /* never booted far enough to need terminating */
     }
     throw err
   }
 }
 
-export function getFFmpeg() {
+export function getFFmpeg(onProgress) {
+  if (onProgress) reportProgress = onProgress
   if (!ffmpegPromise) {
     ffmpegPromise = (async () => {
       const { FFmpeg } = await import('@ffmpeg/ffmpeg')
 
       if (window.crossOriginIsolated && !mtRecentlyFailed()) {
         try {
-          const ffmpeg = await loadCore(
-            FFmpeg,
-            { coreURL: coreMtURL, wasmURL: wasmMtURL, workerURL: workerMtURL },
-            MT_LOAD_TIMEOUT_MS,
-            'Multithreaded engine load'
-          )
+          const ffmpeg = await loadEngine(FFmpeg, true)
           console.info('FFmpeg engine loaded: multithreaded')
           return ffmpeg
         } catch (err) {
@@ -98,9 +131,7 @@ export function getFFmpeg() {
         }
       }
 
-      // No timeout here: on slow connections the 31MB download can
-      // legitimately take minutes, and this core is the last resort.
-      const ffmpeg = await loadCore(FFmpeg, { coreURL, wasmURL }, 0, 'Engine load')
+      const ffmpeg = await loadEngine(FFmpeg, false)
       console.info('FFmpeg engine loaded: single-threaded')
       return ffmpeg
     })()
