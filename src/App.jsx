@@ -13,6 +13,7 @@ import PdfSplit from './components/PdfSplit'
 import PdfCompress from './components/PdfCompress'
 import WordCounter from './components/WordCounter'
 import QrGenerator from './components/QrGenerator'
+import BarcodeGenerator from './components/BarcodeGenerator'
 import CitationGenerator from './components/CitationGenerator'
 import ImageToPdf from './components/ImageToPdf'
 import PdfToImage from './components/PdfToImage'
@@ -447,6 +448,13 @@ const tools = [
     description:
       'Create QR codes for links, text and more — instantly and privately in your browser. Free PNG download.',
     element: <QrGenerator />,
+  },
+  {
+    id: 'barcode-generator',
+    title: 'Barcode Generator — Create Code 128, EAN & UPC Barcodes',
+    description:
+      'Generate scannable barcodes — Code 128, Code 39, EAN-13, UPC-A, ITF-14 and more — for products, inventory and labels. Free PNG and SVG download, entirely in your browser.',
+    element: <BarcodeGenerator />,
   },
 ]
 

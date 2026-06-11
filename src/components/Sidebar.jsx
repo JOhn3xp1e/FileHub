@@ -12,6 +12,7 @@ import {
   FileImage,
   Type,
   QrCode,
+  ScanLine,
   GraduationCap,
   BookMarked,
   Headphones,
@@ -76,6 +77,7 @@ const groups = [
     items: [
       { id: 'word-counter', label: 'Word Counter', icon: Type },
       { id: 'qr-generator', label: 'QR Generator', icon: QrCode },
+      { id: 'barcode-generator', label: 'Barcode Generator', icon: ScanLine },
     ],
   },
 ]
