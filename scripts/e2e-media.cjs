@@ -42,6 +42,12 @@ function makeWav() {
   })
   try {
     const page = await browser.newPage()
+    if (process.env.MOBILE) {
+      await page.setUserAgent(
+        'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36'
+      )
+      await page.setViewport({ width: 412, height: 915, isMobile: true })
+    }
     page.on('console', (m) => console.log(`[console.${m.type()}]`, m.text()))
     page.on('pageerror', (e) => console.log('[pageerror]', e.message))
     page.on('requestfailed', (r) =>

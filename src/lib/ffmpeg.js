@@ -22,9 +22,21 @@ export { fetchFile } from '@ffmpeg/util'
 let ffmpegPromise = null
 let reportProgress = null
 
-const BOOT_TIMEOUT_MS = 15000
+// Booting = instantiating the 32MB wasm from local blobs (no network).
+// On mobile ARM CPUs this legitimately takes tens of seconds, so the
+// single-threaded fallback gets a generous budget; the multithreaded
+// core is fragile, so it fails over faster.
+const MT_BOOT_TIMEOUT_MS = 25000
+const ST_BOOT_TIMEOUT_MS = 120000
 const MT_FAILED_KEY = 'filehub-ffmpeg-mt-failed-at'
 const MT_RETRY_AFTER_MS = 7 * 24 * 60 * 60 * 1000
+
+// The multithreaded core spawns a worker pool sized to the device's cores,
+// which is memory-heavy and unreliable on phones — and mobile CPUs gain
+// little from it. Phones go straight to the proven single-threaded core.
+const isMobile = /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(
+  navigator.userAgent || ''
+)
 
 function mtRecentlyFailed() {
   try {
@@ -99,7 +111,7 @@ async function loadEngine(FFmpeg, mt) {
   try {
     await withTimeout(
       ffmpeg.load({ coreURL: core, wasmURL: wasm, workerURL: worker }),
-      BOOT_TIMEOUT_MS,
+      mt ? MT_BOOT_TIMEOUT_MS : ST_BOOT_TIMEOUT_MS,
       'Engine start'
     )
     return ffmpeg
@@ -120,7 +132,7 @@ export function getFFmpeg(onProgress) {
     ffmpegPromise = (async () => {
       const { FFmpeg } = await import('@ffmpeg/ffmpeg')
 
-      if (window.crossOriginIsolated && !mtRecentlyFailed()) {
+      if (window.crossOriginIsolated && !isMobile && !mtRecentlyFailed()) {
         try {
           const ffmpeg = await loadEngine(FFmpeg, true)
           console.info('FFmpeg engine loaded: multithreaded')
