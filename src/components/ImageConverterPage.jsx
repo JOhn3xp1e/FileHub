@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import JSZip from 'jszip'
 import UPNG from 'upng-js'
 import { UploadCloud, Lock, Download, Zap, X, Gem, ShieldCheck, AlertCircle } from 'lucide-react'
@@ -62,6 +62,8 @@ export default function ImageConverterPage({
   const [zipping, setZipping] = useState(false)
   const [pngMode, setPngMode] = useState('optimized')
   const inputRef = useRef(null)
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
 
   const isPng = outputMime === 'image/png'
 
@@ -198,8 +200,20 @@ export default function ImageConverterPage({
           {description}
         </p>
 
-        {/* Conversion switcher */}
-        <div className="mt-5 inline-flex flex-wrap justify-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-1">
+        {/* Conversion switcher — dropdown on phones, pill tabs from sm up */}
+        <select
+          value={pathname.slice(1)}
+          onChange={(e) => navigate(`/${e.target.value}`)}
+          aria-label="Choose conversion"
+          className="mt-5 sm:hidden w-full max-w-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+        >
+          {IMAGE_CONVERTERS.map(({ id, label }) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <div className="mt-5 hidden sm:inline-flex flex-wrap justify-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-1">
           {IMAGE_CONVERTERS.map(({ id, label }) => (
             <NavLink
               key={id}

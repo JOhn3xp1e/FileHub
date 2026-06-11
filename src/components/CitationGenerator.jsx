@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import {
   Info,
   Plus,
@@ -79,6 +79,7 @@ function Segments({ segments }) {
 }
 
 export default function CitationGenerator({ style, styleLabel }) {
+  const navigate = useNavigate()
   const [sourceType, setSourceType] = useState('book')
   const [authors, setAuthors] = useState([{ first: '', last: '' }])
   const [fields, setFields] = useState(EMPTY_FIELDS)
@@ -131,8 +132,20 @@ export default function CitationGenerator({ style, styleLabel }) {
         free, instant, and with no sign-up.
       </p>
 
-      {/* Style switcher */}
-      <div className="mt-5 inline-flex gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-1">
+      {/* Style switcher — dropdown on phones, pill tabs from sm up */}
+      <select
+        value={style}
+        onChange={(e) => navigate(`/${e.target.value}-citation-generator`)}
+        aria-label="Choose citation style"
+        className="mt-5 sm:hidden w-full max-w-xs block rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+      >
+        {CITATION_STYLES.map(({ id, label }) => (
+          <option key={id} value={id}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <div className="mt-5 hidden sm:inline-flex gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-1">
         {CITATION_STYLES.map(({ id, label }) => (
           <NavLink
             key={id}
