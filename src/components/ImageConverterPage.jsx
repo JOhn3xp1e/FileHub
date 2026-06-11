@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { NavLink } from 'react-router-dom'
 import JSZip from 'jszip'
 import UPNG from 'upng-js'
 import { UploadCloud, Lock, Download, Zap, X, Gem, ShieldCheck, AlertCircle } from 'lucide-react'
@@ -12,6 +13,18 @@ import {
   toDrawableBlob,
   isHeic,
 } from '../lib/imageUtils'
+
+// One sidebar entry covers all of these; each stays its own route for SEO.
+// Keep in sync with the converter entries in App.jsx.
+export const IMAGE_CONVERTERS = [
+  { id: 'jpg-to-png', label: 'JPG → PNG' },
+  { id: 'png-to-jpg', label: 'PNG → JPG' },
+  { id: 'jfif-to-jpg', label: 'JFIF → JPG' },
+  { id: 'png-to-webp', label: 'PNG → WEBP' },
+  { id: 'webp-to-png', label: 'WEBP → PNG' },
+  { id: 'webp-to-jpg', label: 'WEBP → JPG' },
+  { id: 'heic-to-jpg', label: 'HEIC → JPG' },
+]
 
 async function convertImage(file, outputMime, pngColors) {
   const source = await toDrawableBlob(file)
@@ -184,6 +197,25 @@ export default function ImageConverterPage({
         <p className="mt-3 max-w-xl mx-auto text-slate-500 dark:text-slate-400">
           {description}
         </p>
+
+        {/* Conversion switcher */}
+        <div className="mt-5 inline-flex flex-wrap justify-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-1">
+          {IMAGE_CONVERTERS.map(({ id, label }) => (
+            <NavLink
+              key={id}
+              to={`/${id}`}
+              className={({ isActive }) =>
+                `px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
+                  isActive
+                    ? 'bg-blue-600 text-white'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`
+              }
+            >
+              {label}
+            </NavLink>
+          ))}
+        </div>
 
         {/* Dropzone */}
         <div className="mt-8 max-w-3xl mx-auto bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200 dark:border-slate-800">

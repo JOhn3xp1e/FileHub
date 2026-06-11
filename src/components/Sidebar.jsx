@@ -3,14 +3,8 @@ import { NavLink, useLocation } from 'react-router-dom'
 import {
   Files,
   Image,
-  FileImage,
-  ImagePlus,
-  ArrowRightLeft,
-  FileOutput,
-  Smartphone,
   Film,
   Music,
-  Repeat,
   Minimize2,
   Layers,
   Scissors,
@@ -21,18 +15,19 @@ import {
   Headphones,
   X,
 } from 'lucide-react'
+import { IMAGE_CONVERTERS } from './ImageConverterPage'
 
 const groups = [
   {
     label: 'Image Tools',
     items: [
-      { id: 'jpg-to-png', label: 'JPG to PNG', icon: Image },
-      { id: 'png-to-jpg', label: 'PNG to JPG', icon: FileOutput },
-      { id: 'jfif-to-jpg', label: 'JFIF to JPG', icon: Repeat },
-      { id: 'png-to-webp', label: 'PNG to WEBP', icon: FileImage },
-      { id: 'webp-to-png', label: 'WEBP to PNG', icon: ImagePlus },
-      { id: 'webp-to-jpg', label: 'WEBP to JPG', icon: ArrowRightLeft },
-      { id: 'heic-to-jpg', label: 'HEIC to JPG', icon: Smartphone },
+      {
+        id: 'jpg-to-png',
+        label: 'Image Converter',
+        icon: Image,
+        // one sidebar entry covers every conversion direction
+        match: IMAGE_CONVERTERS.map((c) => c.id),
+      },
       { id: 'image-compressor', label: 'Image Compressor', icon: Minimize2 },
     ],
   },
@@ -59,7 +54,7 @@ const groups = [
         label: 'Citation Generator',
         icon: GraduationCap,
         // one sidebar entry covers all four style routes
-        match: 'citation-generator',
+        match: ['citation-generator'],
       },
     ],
   },
@@ -104,7 +99,7 @@ function SidebarContent({ onNavigate }) {
                 to={`/${id}`}
                 onClick={onNavigate}
                 className={({ isActive }) => {
-                  const active = match ? pathname.includes(match) : isActive
+                  const active = match ? match.some((m) => pathname.includes(m)) : isActive
                   return `w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
                     active
                       ? 'bg-blue-600 text-white font-medium'
