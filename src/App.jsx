@@ -3,8 +3,10 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Header from './components/Header'
 import Sidebar from './components/Sidebar'
 import Footer from './components/Footer'
+import { Clapperboard, Video } from 'lucide-react'
 import ImageConverterPage from './components/ImageConverterPage'
 import MediaConverterPage from './components/MediaConverterPage'
+import AudioCutter from './components/AudioCutter'
 import ImageCompressor from './components/ImageCompressor'
 import PdfTools from './components/PdfTools'
 import PdfSplit from './components/PdfSplit'
@@ -181,6 +183,20 @@ const tools = [
   { id: 'heic-to-jpg', ...metaOf(heicToJpg), element: <ImageConverterPage {...heicToJpg} /> },
   { id: 'mp4-to-mp3', ...metaOf(mp4ToMp3), element: <MediaConverterPage {...mp4ToMp3} /> },
   { id: 'wav-to-mp3', ...metaOf(wavToMp3), element: <MediaConverterPage {...wavToMp3} /> },
+  { id: 'mp4-to-gif', ...metaOf(mp4ToGif), element: <MediaConverterPage {...mp4ToGif} /> },
+  {
+    id: 'video-compress',
+    title: 'Video Compressor — Compress MP4 Online',
+    description: videoCompress.description,
+    element: <MediaConverterPage {...videoCompress} />,
+  },
+  {
+    id: 'audio-cutter',
+    title: 'Audio Cutter — Trim MP3 & Audio Online',
+    description:
+      'Cut songs, voice notes and recordings to make ringtones and clips. Lossless trimming in your browser — free, no uploads.',
+    element: <AudioCutter />,
+  },
   {
     id: 'image-compressor',
     title: 'Image Compressor — Reduce Image File Size Online',
@@ -267,6 +283,72 @@ function ToolPage({ tool }) {
   return tool.element
 }
 
+const mp4ToGif = {
+  title: 'MP4 to GIF Converter',
+  description:
+    'Turn video clips into smooth, shareable GIFs — powered by FFmpeg running entirely in your browser. No uploads, no watermarks.',
+  dropTitle: 'Drop your video here or click to browse',
+  dropHint: 'Supports MP4, MOV, M4V, WEBM up to 200MB per file',
+  outLabel: 'GIF Size',
+  qualityFeature:
+    'A two-pass palette pipeline produces sharp 256-color GIFs at 12 fps — far cleaner than naive converters.',
+  acceptMimes: ['video/mp4', 'video/quicktime', 'video/webm', 'video/x-m4v'],
+  acceptExts: ['.mp4', '.mov', '.m4v', '.webm'],
+  acceptAttr: '.mp4,.mov,.m4v,.webm,video/mp4,video/quicktime,video/webm',
+  outputMime: 'image/gif',
+  outputExt: 'gif',
+  // two-pass palette: generate an optimal 256-color palette, then map with it
+  ffmpegArgs: (inName, outName) => [
+    '-i',
+    inName,
+    '-filter_complex',
+    'fps=12,scale=480:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse',
+    outName,
+  ],
+  zipName: 'converted-gif.zip',
+  tileIcon: Clapperboard,
+  notice: 'Tip: GIFs grow large quickly — clips under ~15 seconds work best.',
+}
+
+const videoCompress = {
+  title: 'Video Compressor',
+  description:
+    'Shrink videos for Discord, email and messaging — powered by FFmpeg running entirely in your browser. No uploads, no quality dial guesswork.',
+  dropTitle: 'Drop your video here or click to browse',
+  dropHint: 'Supports MP4, MOV, M4V, WEBM up to 200MB per file',
+  outLabel: 'New Size',
+  qualityFeature:
+    'H.264 encoding at CRF 28 with capped 1280px width — the sweet spot of small files and watchable quality.',
+  acceptMimes: ['video/mp4', 'video/quicktime', 'video/webm', 'video/x-m4v'],
+  acceptExts: ['.mp4', '.mov', '.m4v', '.webm'],
+  acceptAttr: '.mp4,.mov,.m4v,.webm,video/mp4,video/quicktime,video/webm',
+  outputMime: 'video/mp4',
+  outputExt: 'mp4',
+  // CRF 28 + downscale to max 1280px wide; -2 keeps height divisible by 2 for H.264
+  ffmpegArgs: (inName, outName) => [
+    '-i',
+    inName,
+    '-c:v',
+    'libx264',
+    '-crf',
+    '28',
+    '-preset',
+    'veryfast',
+    '-vf',
+    'scale=min(1280\\,iw):-2',
+    '-c:a',
+    'aac',
+    '-b:a',
+    '128k',
+    '-movflags',
+    '+faststart',
+    outName,
+  ],
+  zipName: 'compressed-video.zip',
+  tileIcon: Video,
+  notice: 'Video encoding is heavy work — expect roughly real-time speed on a typical laptop.',
+}
+
 function App() {
   const { pathname } = useLocation()
   const mainRef = useRef(null)
@@ -286,7 +368,13 @@ function App() {
           <Routes>
             <Route path="/" element={<Navigate to="/pdf-merge" replace />} />
             {tools.map((tool) => (
-              <Route key={tool.id} path={`/${tool.id}`} element={<ToolPage tool={tool} />} />
+              // key forces a remount when switching between routes that share
+              // a component type, so one tool's files never leak into another
+              <Route
+                key={tool.id}
+                path={`/${tool.id}`}
+                element={<ToolPage key={tool.id} tool={tool} />}
+              />
             ))}
             <Route path="*" element={<Navigate to="/pdf-merge" replace />} />
           </Routes>

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import JSZip from 'jszip'
 import {
   UploadCloud,
@@ -14,6 +15,16 @@ import {
 } from 'lucide-react'
 import { formatBytes, baseName, fileExt, downloadBlob } from '../lib/imageUtils'
 import { getFFmpeg, fetchFile } from '../lib/ffmpeg'
+import Dropdown from './Dropdown'
+
+// One sidebar entry covers all of these; each stays its own route for SEO.
+// Keep in sync with the media entries in App.jsx.
+export const MEDIA_CONVERTERS = [
+  { id: 'mp4-to-mp3', label: 'MP4 → MP3' },
+  { id: 'wav-to-mp3', label: 'WAV → MP3' },
+  { id: 'mp4-to-gif', label: 'MP4 → GIF' },
+  { id: 'video-compress', label: 'Compress Video' },
+]
 
 const MAX_MEDIA_SIZE = 200 * 1024 * 1024
 
@@ -36,6 +47,8 @@ export default function MediaConverterPage({
   outputExt,
   ffmpegArgs,
   zipName,
+  tileIcon: TileIcon = FileAudio,
+  notice,
 }) {
   const [files, setFiles] = useState([])
   const [dragActive, setDragActive] = useState(false)
@@ -43,6 +56,8 @@ export default function MediaConverterPage({
   const [zipping, setZipping] = useState(false)
   const [engineState, setEngineState] = useState('cold') // cold | loading | ready
   const inputRef = useRef(null)
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
   // ffmpeg.wasm runs one job at a time, so conversions are chained sequentially
   const queueRef = useRef(Promise.resolve())
 
@@ -181,6 +196,32 @@ export default function MediaConverterPage({
           {description}
         </p>
 
+        {/* Tool switcher — dropdown on phones, pill tabs from sm up */}
+        <Dropdown
+          className="mt-5 sm:hidden w-full max-w-xs mx-auto"
+          ariaLabel="Choose media tool"
+          options={MEDIA_CONVERTERS.map(({ id, label }) => ({ value: id, label }))}
+          value={pathname.slice(1)}
+          onChange={(id) => navigate(`/${id}`)}
+        />
+        <div className="mt-5 hidden sm:inline-flex flex-wrap justify-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-1">
+          {MEDIA_CONVERTERS.map(({ id, label }) => (
+            <NavLink
+              key={id}
+              to={`/${id}`}
+              className={({ isActive }) =>
+                `px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
+                  isActive
+                    ? 'bg-blue-600 text-white'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`
+              }
+            >
+              {label}
+            </NavLink>
+          ))}
+        </div>
+
         {/* Dropzone */}
         <div className="mt-8 max-w-3xl mx-auto bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200 dark:border-slate-800">
           <div
@@ -215,6 +256,12 @@ export default function MediaConverterPage({
             <p className="mt-1.5 text-sm text-slate-400 dark:text-slate-500">{dropHint}</p>
           </div>
         </div>
+
+        {notice && (
+          <p className="mt-4 max-w-xl mx-auto text-xs text-slate-400 dark:text-slate-500">
+            {notice}
+          </p>
+        )}
 
         {engineState === 'loading' && (
           <p className="mt-4 inline-flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400">
@@ -272,7 +319,7 @@ export default function MediaConverterPage({
                 className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden"
               >
                 <div className="relative h-28 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-800 dark:to-slate-800/40 flex items-center justify-center">
-                  <FileAudio size={36} className="text-blue-400 dark:text-blue-500" />
+                  <TileIcon size={36} className="text-blue-400 dark:text-blue-500" />
                   <span className="absolute bottom-2 left-2 text-[10px] font-bold uppercase tracking-wide bg-white/80 dark:bg-slate-950/70 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded">
                     {fileExt(file.name) || 'file'} → {outputExt}
                   </span>

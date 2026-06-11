@@ -3,8 +3,8 @@ import { NavLink, useLocation } from 'react-router-dom'
 import {
   Files,
   Image,
-  Film,
-  Music,
+  Clapperboard,
+  Music2,
   Minimize2,
   Layers,
   Scissors,
@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { IMAGE_CONVERTERS } from './ImageConverterPage'
+import { MEDIA_CONVERTERS } from './MediaConverterPage'
 
 const groups = [
   {
@@ -34,8 +35,14 @@ const groups = [
   {
     label: 'Media Tools',
     items: [
-      { id: 'mp4-to-mp3', label: 'MP4 to MP3', icon: Film },
-      { id: 'wav-to-mp3', label: 'WAV to MP3', icon: Music },
+      {
+        id: 'mp4-to-mp3',
+        label: 'Media Converter',
+        icon: Clapperboard,
+        // one sidebar entry covers every media conversion route
+        match: MEDIA_CONVERTERS.map((c) => c.id),
+      },
+      { id: 'audio-cutter', label: 'Audio Cutter', icon: Music2 },
     ],
   },
   {
