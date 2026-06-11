@@ -223,7 +223,7 @@ const videoCompress = {
     '-crf',
     '28',
     '-preset',
-    'veryfast',
+    'ultrafast',
     '-vf',
     'scale=min(1280\\,iw):-2',
     '-c:a',
