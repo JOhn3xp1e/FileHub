@@ -13,6 +13,7 @@ import {
   Type,
   QrCode,
   GraduationCap,
+  BookMarked,
   Headphones,
   X,
 } from 'lucide-react'
@@ -67,6 +68,7 @@ const groups = [
         // one sidebar entry covers all four style routes
         match: ['citation-generator'],
       },
+      { id: 'bibliography-manager', label: 'Bibliography Manager', icon: BookMarked },
     ],
   },
   {

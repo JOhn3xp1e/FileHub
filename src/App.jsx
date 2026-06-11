@@ -17,6 +17,7 @@ import CitationGenerator from './components/CitationGenerator'
 import ImageToPdf from './components/ImageToPdf'
 import PdfToImage from './components/PdfToImage'
 import RemoveBackground from './components/RemoveBackground'
+import BibliographyManager from './components/BibliographyManager'
 
 const jpgToPng = {
   title: 'JPG to PNG Converter',
@@ -432,6 +433,13 @@ const tools = [
     description:
       'Generate Harvard style references for books, websites and journal articles. Free, instant, no sign-up — build and copy your reference list.',
     element: <CitationGenerator key="harvard" style="harvard" styleLabel="Harvard" />,
+  },
+  {
+    id: 'bibliography-manager',
+    title: 'Bibliography Manager — Organize & Export Your References',
+    description:
+      'Reorder your saved APA, MLA, Chicago and Harvard citations and export a finished reference page as PDF or Word — free, private, and entirely in your browser.',
+    element: <BibliographyManager />,
   },
   {
     id: 'qr-generator',
