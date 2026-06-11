@@ -5,15 +5,25 @@ export default function Footer() {
         <div>
           <p className="text-sm font-bold text-slate-900 dark:text-white">FileHub</p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm">
-            © 2024 FileHub. All files processed locally in your browser for
-            maximum privacy.
+            &copy; {new Date().getFullYear()} FileHub. All files processed locally in your
+            browser for maximum privacy.
           </p>
         </div>
         <nav className="flex items-center gap-5">
-          <a href="#" className="text-xs text-slate-500 dark:text-slate-400 underline hover:text-slate-900 dark:hover:text-white transition-colors">Privacy Policy</a>
-          <a href="#" className="text-xs text-slate-500 dark:text-slate-400 underline hover:text-slate-900 dark:hover:text-white transition-colors">Terms of Service</a>
-          <a href="#" className="text-xs text-slate-500 dark:text-slate-400 underline hover:text-slate-900 dark:hover:text-white transition-colors">Github</a>
-          <a href="#" className="text-xs text-slate-500 dark:text-slate-400 underline hover:text-slate-900 dark:hover:text-white transition-colors">Contact</a>
+          <a
+            href="https://github.com/JOhn3xp1e/FileHub"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-slate-500 dark:text-slate-400 underline hover:text-slate-900 dark:hover:text-white transition-colors"
+          >
+            GitHub
+          </a>
+          <a
+            href="mailto:johnexpie14@gmail.com"
+            className="text-xs text-slate-500 dark:text-slate-400 underline hover:text-slate-900 dark:hover:text-white transition-colors"
+          >
+            Contact
+          </a>
         </nav>
       </div>
     </footer>

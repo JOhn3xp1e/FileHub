@@ -7,7 +7,6 @@ import {
   Trash2,
   Lock,
   Scissors,
-  Layers,
   Plus,
   AlertCircle,
 } from 'lucide-react'
@@ -478,22 +477,6 @@ export default function PdfSplit() {
                   ? 'Select at least one page'
                   : 'No upload — 100% local split'}
             </p>
-          </div>
-
-          {/* Pro promo */}
-          <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-blue-600 to-blue-800 text-white p-5">
-            <p className="text-[10px] font-bold tracking-[0.2em] text-blue-200">PRO FEATURE</p>
-            <h3 className="mt-2 font-bold leading-snug">Batch Splitting</h3>
-            <p className="mt-2 text-xs text-blue-100 leading-relaxed max-w-[85%]">
-              Split hundreds of PDFs at once with custom rules and automatic naming.
-            </p>
-            <button className="mt-4 bg-white text-blue-700 text-xs font-semibold px-4 py-2 rounded-lg hover:bg-blue-50 transition-colors">
-              Learn More
-            </button>
-            <Layers
-              size={110}
-              className="absolute -bottom-6 -right-5 text-white/10 pointer-events-none"
-            />
           </div>
         </div>
       </div>

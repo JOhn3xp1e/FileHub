@@ -17,7 +17,6 @@ import {
   FileDown,
   Type,
   QrCode,
-  History,
   Headphones,
   X,
 } from 'lucide-react'
@@ -70,7 +69,7 @@ function SidebarContent({ onNavigate }) {
         </div>
         <div>
           <p className="text-slate-900 dark:text-white font-bold text-sm leading-tight">
-            FileHub Pro
+            FileHub
           </p>
           <p className="text-slate-400 dark:text-slate-500 text-[10px] tracking-wide uppercase">
             Local Processing
@@ -106,36 +105,17 @@ function SidebarContent({ onNavigate }) {
         </div>
       ))}
 
-      {/* Section label */}
-      <p className="px-6 mt-6 mb-2 text-slate-400 dark:text-slate-500 font-semibold text-sm tracking-[0.25em]">
-        APP_MAKER
-      </p>
-
-      <nav className="px-3 space-y-1">
-        <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white transition-colors">
-          <History size={16} />
-          History
-        </button>
-      </nav>
-
       <div className="flex-1 min-h-6" />
 
       {/* Bottom */}
-      <div className="px-4 pb-4 space-y-4">
-        <button className="w-full bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors">
-          Upgrade to Pro
-        </button>
+      <div className="px-4 pb-5">
         <a
-          href="#"
+          href="mailto:johnexpie14@gmail.com"
           className="flex items-center gap-2.5 px-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
         >
           <Headphones size={15} />
           Support
         </a>
-        <div className="flex items-center justify-between px-1 text-[10px] text-slate-400 dark:text-slate-500 font-medium">
-          <span>v4.2</span>
-          <span>API</span>
-        </div>
       </div>
     </>
   )

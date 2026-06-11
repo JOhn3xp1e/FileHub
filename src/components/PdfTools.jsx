@@ -8,7 +8,6 @@ import {
   FilePlus2,
   Download,
   Lock,
-  Search,
   AlertCircle,
 } from 'lucide-react'
 import { MAX_SIZE, formatBytes, downloadBlob } from '../lib/imageUtils'
@@ -314,24 +313,6 @@ export default function PdfTools() {
                 ? 'Add at least 2 PDFs to merge'
                 : 'No upload — 100% local merge'}
             </p>
-          </div>
-
-          {/* OCR promo */}
-          <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-blue-600 to-blue-800 text-white p-5">
-            <p className="text-[10px] font-bold tracking-[0.2em] text-blue-200">PRO FEATURE</p>
-            <h3 className="mt-2 font-bold leading-snug">
-              Optical Character Recognition (OCR)
-            </h3>
-            <p className="mt-2 text-xs text-blue-100 leading-relaxed max-w-[85%]">
-              Scan and make your documents searchable with our premium OCR engine.
-            </p>
-            <button className="mt-4 bg-white text-blue-700 text-xs font-semibold px-4 py-2 rounded-lg hover:bg-blue-50 transition-colors">
-              Learn More
-            </button>
-            <Search
-              size={110}
-              className="absolute -bottom-6 -right-5 text-white/10 pointer-events-none"
-            />
           </div>
         </div>
       </div>
