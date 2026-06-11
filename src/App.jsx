@@ -16,6 +16,7 @@ import QrGenerator from './components/QrGenerator'
 import CitationGenerator from './components/CitationGenerator'
 import ImageToPdf from './components/ImageToPdf'
 import PdfToImage from './components/PdfToImage'
+import RemoveBackground from './components/RemoveBackground'
 
 const jpgToPng = {
   title: 'JPG to PNG Converter',
@@ -328,6 +329,13 @@ const tools = [
     description:
       'Cut songs, voice notes and recordings to make ringtones and clips. Lossless trimming in your browser — free, no uploads.',
     element: <AudioCutter />,
+  },
+  {
+    id: 'remove-background',
+    title: 'Background Remover — Remove Image Background Online Free',
+    description:
+      'Remove the background from any photo automatically and download a transparent PNG. AI runs in your browser — free, no sign-up, and your image never leaves your device.',
+    element: <RemoveBackground />,
   },
   {
     id: 'image-compressor',

@@ -6,6 +6,7 @@ import {
   Clapperboard,
   Music2,
   Minimize2,
+  Wand2,
   Layers,
   Scissors,
   FileDown,
@@ -30,6 +31,7 @@ const groups = [
         // one sidebar entry covers every conversion direction
         match: IMAGE_CONVERTERS.map((c) => c.id),
       },
+      { id: 'remove-background', label: 'Background Remover', icon: Wand2 },
       { id: 'image-compressor', label: 'Image Compressor', icon: Minimize2 },
     ],
   },
