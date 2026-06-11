@@ -102,7 +102,10 @@ export default function MediaConverterPage({
         console.error('Conversion failed:', err)
         setEngineState((s) => (s === 'loading' ? 'cold' : s))
         updateFile(entry.id, { status: 'error', progress: 0 })
-        setError('Conversion failed — check your connection, then press Retry Failed.')
+        // Surface the real cause — most users (especially on mobile)
+        // can't open a devtools console to find it
+        const detail = err?.message ? ` (${String(err.message).slice(0, 160)})` : ''
+        setError(`Conversion failed${detail} — press Retry Failed to try again.`)
       }
     })
   }

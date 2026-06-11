@@ -142,7 +142,8 @@ export default function AudioCutter() {
     } catch (err) {
       console.error('Cut failed:', err)
       setEngineLoading(false)
-      setError('Cutting failed — try the Convert to MP3 option, which re-encodes the audio.')
+      const detail = err?.message ? ` (${String(err.message).slice(0, 160)})` : ''
+      setError(`Cutting failed${detail} — try the Convert to MP3 option, which re-encodes the audio.`)
     } finally {
       setCutting(false)
     }

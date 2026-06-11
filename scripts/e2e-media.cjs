@@ -6,7 +6,7 @@ const fs = require('fs')
 const path = require('path')
 
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
-const BASE = 'http://localhost:4173'
+const BASE = process.argv[2] || 'http://localhost:4173'
 
 function makeWav() {
   const sr = 8000
