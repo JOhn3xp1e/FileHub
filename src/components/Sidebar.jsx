@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import {
   Files,
   Image,
@@ -17,6 +17,7 @@ import {
   FileDown,
   Type,
   QrCode,
+  GraduationCap,
   Headphones,
   X,
 } from 'lucide-react'
@@ -51,6 +52,18 @@ const groups = [
     ],
   },
   {
+    label: 'Student Tools',
+    items: [
+      {
+        id: 'apa-citation-generator',
+        label: 'Citation Generator',
+        icon: GraduationCap,
+        // one sidebar entry covers all four style routes
+        match: 'citation-generator',
+      },
+    ],
+  },
+  {
     label: 'Utilities',
     items: [
       { id: 'word-counter', label: 'Word Counter', icon: Type },
@@ -60,6 +73,7 @@ const groups = [
 ]
 
 function SidebarContent({ onNavigate }) {
+  const { pathname } = useLocation()
   return (
     <>
       {/* Brand */}
@@ -84,18 +98,19 @@ function SidebarContent({ onNavigate }) {
             {label}
           </p>
           <nav className="px-3 space-y-1">
-            {items.map(({ id, label: itemLabel, icon: Icon }) => (
+            {items.map(({ id, label: itemLabel, icon: Icon, match }) => (
               <NavLink
                 key={id}
                 to={`/${id}`}
                 onClick={onNavigate}
-                className={({ isActive }) =>
-                  `w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
-                    isActive
+                className={({ isActive }) => {
+                  const active = match ? pathname.includes(match) : isActive
+                  return `w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                    active
                       ? 'bg-blue-600 text-white font-medium'
                       : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white'
                   }`
-                }
+                }}
               >
                 <Icon size={16} />
                 {itemLabel}

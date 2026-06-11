@@ -11,6 +11,7 @@ import PdfSplit from './components/PdfSplit'
 import PdfCompress from './components/PdfCompress'
 import WordCounter from './components/WordCounter'
 import QrGenerator from './components/QrGenerator'
+import CitationGenerator from './components/CitationGenerator'
 
 const jpgToPng = {
   title: 'JPG to PNG Converter',
@@ -214,6 +215,34 @@ const tools = [
     description:
       'Count words, characters, sentences and reading time instantly. Free online word counter that runs entirely in your browser.',
     element: <WordCounter />,
+  },
+  {
+    id: 'apa-citation-generator',
+    title: 'APA Citation Generator (7th Edition)',
+    description:
+      'Generate accurate APA 7 citations for books, websites and journal articles. Free, instant, no sign-up — build and copy your full reference list.',
+    element: <CitationGenerator key="apa" style="apa" styleLabel="APA" />,
+  },
+  {
+    id: 'mla-citation-generator',
+    title: 'MLA Citation Generator (9th Edition)',
+    description:
+      'Generate accurate MLA 9 citations for books, websites and journal articles. Free, instant, no sign-up — build and copy your works cited list.',
+    element: <CitationGenerator key="mla" style="mla" styleLabel="MLA" />,
+  },
+  {
+    id: 'chicago-citation-generator',
+    title: 'Chicago Style Citation Generator',
+    description:
+      'Generate Chicago style bibliography citations for books, websites and journal articles. Free, instant and private — no sign-up needed.',
+    element: <CitationGenerator key="chicago" style="chicago" styleLabel="Chicago" />,
+  },
+  {
+    id: 'harvard-citation-generator',
+    title: 'Harvard Referencing Generator',
+    description:
+      'Generate Harvard style references for books, websites and journal articles. Free, instant, no sign-up — build and copy your reference list.',
+    element: <CitationGenerator key="harvard" style="harvard" styleLabel="Harvard" />,
   },
   {
     id: 'qr-generator',
