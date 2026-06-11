@@ -97,9 +97,11 @@ export default function MediaConverterPage({
           await ffmpeg.deleteFile(inName).catch(() => {})
           await ffmpeg.deleteFile(outName).catch(() => {})
         }
-      } catch {
+      } catch (err) {
+        console.error('Conversion failed:', err)
         setEngineState((s) => (s === 'loading' ? 'cold' : s))
         updateFile(entry.id, { status: 'error', progress: 0 })
+        setError('Conversion failed — check your connection, then press Retry Failed.')
       }
     })
   }
