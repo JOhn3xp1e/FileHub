@@ -28,6 +28,11 @@ let reportProgress = null
 // core is fragile, so it fails over faster.
 const MT_BOOT_TIMEOUT_MS = 25000
 const ST_BOOT_TIMEOUT_MS = 120000
+// Downloading the ~31MB core is the same work for either engine, so it gets one
+// generous budget. Without this the fetch could hang forever — the classic
+// "loads in incognito, stuck in queue in a normal profile" failure, where a
+// stalled or corrupt HTTP cache entry for the immutable wasm never resolves.
+const DOWNLOAD_TIMEOUT_MS = 90000
 const MT_FAILED_KEY = 'filehub-ffmpeg-mt-failed-at'
 const MT_RETRY_AFTER_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -55,9 +60,12 @@ function rememberMtFailure() {
   }
 }
 
-function withTimeout(promise, ms, label) {
+function withTimeout(promise, ms, label, onTimeout) {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`${label} timed out`)), ms)
+    const timer = setTimeout(() => {
+      onTimeout?.()
+      reject(new Error(`${label} timed out`))
+    }, ms)
     promise.then(
       (value) => {
         clearTimeout(timer)
@@ -71,8 +79,8 @@ function withTimeout(promise, ms, label) {
   })
 }
 
-async function toBlobURL(url, mimeType, onProgress) {
-  const res = await fetch(url)
+async function toBlobURL(url, mimeType, onProgress, opts = {}) {
+  const res = await fetch(url, { signal: opts.signal, cache: opts.cache })
   if (!res.ok) throw new Error(`Failed to fetch ${url}: HTTP ${res.status}`)
   const total = Number(res.headers.get('Content-Length')) || 0
   if (!res.body || !total || !onProgress) {
@@ -95,17 +103,41 @@ async function toBlobURL(url, mimeType, onProgress) {
   return URL.createObjectURL(new Blob(chunks, { type: mimeType }))
 }
 
+// Download the core js/wasm/worker into blob URLs, bounded by a timeout that
+// aborts the in-flight fetches so a stalled download can't hang the engine
+// forever. If the first try fails (typically a corrupt/stalled HTTP cache
+// entry — the cause of "works in incognito, hangs in normal Chrome"), retry
+// once forcing a fresh network download that bypasses and overwrites the cache.
+async function downloadCore(urls) {
+  const fetchAll = (cache) => {
+    const ctrl = new AbortController()
+    const opts = { signal: ctrl.signal, cache }
+    // The wasm dominates the download, so it alone drives the progress bar
+    const all = Promise.all([
+      toBlobURL(urls.core, 'text/javascript', undefined, opts),
+      toBlobURL(urls.wasm, 'application/wasm', (p) => reportProgress?.(p), opts),
+      urls.worker
+        ? toBlobURL(urls.worker, 'text/javascript', undefined, opts)
+        : Promise.resolve(undefined),
+    ])
+    return withTimeout(all, DOWNLOAD_TIMEOUT_MS, 'Engine download', () => ctrl.abort())
+  }
+
+  try {
+    return await fetchAll('default')
+  } catch (err) {
+    console.warn('Engine download failed, retrying without cache:', err)
+    reportProgress?.(0)
+    return await fetchAll('reload')
+  }
+}
+
 async function loadEngine(FFmpeg, mt) {
   const urls = mt
     ? { core: coreMtURL, wasm: wasmMtURL, worker: workerMtURL }
     : { core: coreURL, wasm: wasmURL }
 
-  // The wasm dominates the download, so it alone drives the progress bar
-  const [core, wasm, worker] = await Promise.all([
-    toBlobURL(urls.core, 'text/javascript'),
-    toBlobURL(urls.wasm, 'application/wasm', (p) => reportProgress?.(p)),
-    urls.worker ? toBlobURL(urls.worker, 'text/javascript') : Promise.resolve(undefined),
-  ])
+  const [core, wasm, worker] = await downloadCore(urls)
 
   const ffmpeg = new FFmpeg()
   try {
