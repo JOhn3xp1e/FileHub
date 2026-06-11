@@ -9,6 +9,7 @@ import {
   Layers,
   Scissors,
   FileDown,
+  FileImage,
   Type,
   QrCode,
   GraduationCap,
@@ -51,6 +52,8 @@ const groups = [
       { id: 'pdf-merge', label: 'PDF Merge', icon: Layers },
       { id: 'pdf-split', label: 'PDF Split', icon: Scissors },
       { id: 'pdf-compress', label: 'PDF Compress', icon: FileDown },
+      { id: 'jpg-to-pdf', label: 'JPG to PDF', icon: FileImage },
+      { id: 'pdf-to-jpg', label: 'PDF to JPG', icon: Image },
     ],
   },
   {

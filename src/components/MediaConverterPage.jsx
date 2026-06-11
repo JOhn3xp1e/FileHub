@@ -23,6 +23,8 @@ export const MEDIA_CONVERTERS = [
   { id: 'mp4-to-mp3', label: 'MP4 → MP3' },
   { id: 'wav-to-mp3', label: 'WAV → MP3' },
   { id: 'mp4-to-gif', label: 'MP4 → GIF' },
+  { id: 'mov-to-mp4', label: 'MOV → MP4' },
+  { id: 'webm-to-mp4', label: 'WEBM → MP4' },
   { id: 'video-compress', label: 'Compress Video' },
 ]
 

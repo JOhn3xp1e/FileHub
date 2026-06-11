@@ -14,6 +14,8 @@ import PdfCompress from './components/PdfCompress'
 import WordCounter from './components/WordCounter'
 import QrGenerator from './components/QrGenerator'
 import CitationGenerator from './components/CitationGenerator'
+import ImageToPdf from './components/ImageToPdf'
+import PdfToImage from './components/PdfToImage'
 
 const jpgToPng = {
   title: 'JPG to PNG Converter',
@@ -239,6 +241,58 @@ const videoCompress = {
   notice: 'Video encoding is heavy work — expect roughly real-time speed on a typical laptop.',
 }
 
+const movToMp4 = {
+  title: 'MOV to MP4 Converter',
+  description:
+    'Convert iPhone and QuickTime MOV videos into universally playable MP4s — powered by FFmpeg running entirely in your browser. No uploads, no watermarks.',
+  dropTitle: 'Drop your MOV here or click to browse',
+  dropHint: 'Supports MOV, QuickTime up to 200MB per file',
+  outLabel: 'MP4 Size',
+  qualityFeature:
+    'Re-encoded with H.264 video and AAC audio — the pairing that plays on virtually every device, editor and app.',
+  acceptMimes: ['video/quicktime'],
+  acceptExts: ['.mov', '.qt'],
+  acceptAttr: '.mov,.qt,video/quicktime',
+  outputMime: 'video/mp4',
+  outputExt: 'mp4',
+  ffmpegArgs: (inName, outName) => [
+    '-i', inName,
+    '-c:v', 'libx264', '-crf', '23', '-preset', 'veryfast',
+    '-c:a', 'aac', '-b:a', '128k',
+    '-movflags', '+faststart',
+    outName,
+  ],
+  zipName: 'converted-mp4.zip',
+  tileIcon: Video,
+  notice: 'Re-encoding to H.264 runs at roughly real-time speed on a typical laptop.',
+}
+
+const webmToMp4 = {
+  title: 'WEBM to MP4 Converter',
+  description:
+    'Turn WEBM videos into MP4s that open in any player, editor or social app — powered by FFmpeg running entirely in your browser. No uploads.',
+  dropTitle: 'Drop your WEBM here or click to browse',
+  dropHint: 'Supports WEBM up to 200MB per file',
+  outLabel: 'MP4 Size',
+  qualityFeature:
+    'WEBM video and audio are transcoded to H.264 + AAC, the format supported by virtually every device and editor.',
+  acceptMimes: ['video/webm'],
+  acceptExts: ['.webm'],
+  acceptAttr: '.webm,video/webm',
+  outputMime: 'video/mp4',
+  outputExt: 'mp4',
+  ffmpegArgs: (inName, outName) => [
+    '-i', inName,
+    '-c:v', 'libx264', '-crf', '23', '-preset', 'veryfast',
+    '-c:a', 'aac', '-b:a', '128k',
+    '-movflags', '+faststart',
+    outName,
+  ],
+  zipName: 'converted-mp4.zip',
+  tileIcon: Video,
+  notice: 'Re-encoding runs at roughly real-time speed on a typical laptop.',
+}
+
 const tools = [
   { id: 'jpg-to-png', ...metaOf(jpgToPng), element: <ImageConverterPage {...jpgToPng} /> },
   { id: 'jfif-to-jpg', ...metaOf(jfifToJpg), element: <ImageConverterPage {...jfifToJpg} /> },
@@ -255,6 +309,18 @@ const tools = [
     title: 'Video Compressor — Compress MP4 Online',
     description: videoCompress.description,
     element: <MediaConverterPage {...videoCompress} />,
+  },
+  {
+    id: 'mov-to-mp4',
+    title: 'MOV to MP4 Converter — Convert MOV Online',
+    description: movToMp4.description,
+    element: <MediaConverterPage {...movToMp4} />,
+  },
+  {
+    id: 'webm-to-mp4',
+    title: 'WEBM to MP4 Converter — Convert WEBM Online',
+    description: webmToMp4.description,
+    element: <MediaConverterPage {...webmToMp4} />,
   },
   {
     id: 'audio-cutter',
@@ -290,6 +356,20 @@ const tools = [
     description:
       'Shrink PDF files for email and uploads right in your browser. Choose lossless or strong compression. Free and private — no uploads.',
     element: <PdfCompress />,
+  },
+  {
+    id: 'jpg-to-pdf',
+    title: 'JPG to PDF Converter — Images to PDF Online',
+    description:
+      'Combine JPG, PNG and WEBP images into a single PDF right in your browser. Reorder pages, fit or A4 — free, fast and private with no uploads.',
+    element: <ImageToPdf />,
+  },
+  {
+    id: 'pdf-to-jpg',
+    title: 'PDF to JPG Converter — Convert PDF Pages to Images',
+    description:
+      'Turn every page of a PDF into a high-quality JPG image right in your browser. Free, fast and private — your files never leave your device.',
+    element: <PdfToImage />,
   },
   {
     id: 'word-counter',
