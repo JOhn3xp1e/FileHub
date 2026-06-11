@@ -16,7 +16,12 @@ import { MAX_SIZE, formatBytes, baseName, downloadBlob } from '../lib/imageUtils
 // larger JPEGs. 1.5x is crisp on screen; 2.5x suits printing.
 const SCALES = { standard: 1.5, high: 2.5 }
 
-export default function PdfToImage() {
+export default function PdfToImage({ format = 'jpg' } = {}) {
+  const isPng = format === 'png'
+  const ext = isPng ? 'png' : 'jpg'
+  const mime = isPng ? 'image/png' : 'image/jpeg'
+  const label = ext.toUpperCase()
+
   const [entry, setEntry] = useState(null) // { file, name, size, pages, status, errorMsg }
   const [thumbs, setThumbs] = useState({})
   const [quality, setQuality] = useState('standard')
@@ -126,8 +131,9 @@ export default function PdfToImage() {
         ctx.fillStyle = '#ffffff'
         ctx.fillRect(0, 0, canvas.width, canvas.height)
         await page.render({ canvasContext: ctx, viewport }).promise
-        const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.92))
-        images.push({ name: `${base}-page-${String(i).padStart(pad, '0')}.jpg`, blob })
+        // quality is ignored for PNG (lossless); applied for JPEG
+        const blob = await new Promise((res) => canvas.toBlob(res, mime, 0.92))
+        images.push({ name: `${base}-page-${String(i).padStart(pad, '0')}.${ext}`, blob })
         setProgress(Math.round((i / pdf.numPages) * 100))
       }
       pdf.destroy()
@@ -154,10 +160,10 @@ export default function PdfToImage() {
   return (
     <section className="max-w-5xl mx-auto px-6 py-10">
       <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-        PDF to JPG Converter
+        PDF to {label} Converter
       </h1>
       <p className="mt-2 text-slate-500 dark:text-slate-400">
-        Turn every page of a PDF into a high-quality JPG image.
+        Turn every page of a PDF into a high-quality {label} image.
       </p>
 
       {/* Privacy banner */}
@@ -326,7 +332,11 @@ export default function PdfToImage() {
               <div className="flex items-center justify-between">
                 <dt className="text-slate-500 dark:text-slate-400">Output</dt>
                 <dd className="font-semibold text-slate-800 dark:text-slate-200">
-                  {entry?.status === 'ready' ? (pages === 1 ? 'JPG file' : 'ZIP of JPGs') : '—'}
+                  {entry?.status === 'ready'
+                    ? pages === 1
+                      ? `${label} file`
+                      : `ZIP of ${label}s`
+                    : '—'}
                 </dd>
               </div>
             </dl>
@@ -351,7 +361,7 @@ export default function PdfToImage() {
               className="mt-5 w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Download size={15} />
-              {converting ? 'Converting...' : 'Convert to JPG'}
+              {converting ? 'Converting...' : `Convert to ${label}`}
             </button>
             <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-slate-400 dark:text-slate-500">
               <Lock size={10} />

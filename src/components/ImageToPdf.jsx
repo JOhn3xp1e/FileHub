@@ -27,7 +27,10 @@ const ACCEPT_ATTR = '.jpg,.jpeg,.jfif,.png,.webp,.heic,.heif,image/*'
 const A4 = { w: 595.28, h: 841.89 }
 const MARGIN = 36
 
-export default function ImageToPdf() {
+export default function ImageToPdf({
+  heading = 'JPG to PDF Converter',
+  intro = 'Combine JPG, PNG and WEBP images into a single PDF. Drag to reorder pages.',
+} = {}) {
   const [files, setFiles] = useState([])
   const [pageSize, setPageSize] = useState('fit') // fit | a4
   const [dragActive, setDragActive] = useState(false)
@@ -135,11 +138,9 @@ export default function ImageToPdf() {
   return (
     <section className="max-w-5xl mx-auto px-6 py-10">
       <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-        JPG to PDF Converter
+        {heading}
       </h1>
-      <p className="mt-2 text-slate-500 dark:text-slate-400">
-        Combine JPG, PNG and WEBP images into a single PDF. Drag to reorder pages.
-      </p>
+      <p className="mt-2 text-slate-500 dark:text-slate-400">{intro}</p>
 
       {/* Privacy banner */}
       <div className="mt-5 flex items-center gap-2.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 text-blue-700 dark:text-blue-300 text-sm rounded-xl px-4 py-3">

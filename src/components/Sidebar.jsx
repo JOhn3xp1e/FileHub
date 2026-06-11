@@ -52,8 +52,9 @@ const groups = [
       { id: 'pdf-merge', label: 'PDF Merge', icon: Layers },
       { id: 'pdf-split', label: 'PDF Split', icon: Scissors },
       { id: 'pdf-compress', label: 'PDF Compress', icon: FileDown },
-      { id: 'jpg-to-pdf', label: 'JPG to PDF', icon: FileImage },
-      { id: 'pdf-to-jpg', label: 'PDF to JPG', icon: Image },
+      // one entry each covers both the JPG and PNG variants
+      { id: 'jpg-to-pdf', label: 'Image to PDF', icon: FileImage, match: ['jpg-to-pdf', 'png-to-pdf'] },
+      { id: 'pdf-to-jpg', label: 'PDF to Image', icon: Image, match: ['pdf-to-jpg', 'pdf-to-png'] },
     ],
   },
   {

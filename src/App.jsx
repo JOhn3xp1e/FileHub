@@ -365,11 +365,30 @@ const tools = [
     element: <ImageToPdf />,
   },
   {
+    id: 'png-to-pdf',
+    title: 'PNG to PDF Converter — Images to PDF Online',
+    description:
+      'Combine PNG, JPG and WEBP images into a single PDF right in your browser. Reorder pages, fit or A4 — free, fast and private with no uploads.',
+    element: (
+      <ImageToPdf
+        heading="PNG to PDF Converter"
+        intro="Combine PNG, JPG and WEBP images into a single PDF. Drag to reorder pages."
+      />
+    ),
+  },
+  {
     id: 'pdf-to-jpg',
     title: 'PDF to JPG Converter — Convert PDF Pages to Images',
     description:
       'Turn every page of a PDF into a high-quality JPG image right in your browser. Free, fast and private — your files never leave your device.',
     element: <PdfToImage />,
+  },
+  {
+    id: 'pdf-to-png',
+    title: 'PDF to PNG Converter — Convert PDF Pages to Images',
+    description:
+      'Turn every page of a PDF into a crisp, lossless PNG image right in your browser. Free, fast and private — your files never leave your device.',
+    element: <PdfToImage format="png" />,
   },
   {
     id: 'word-counter',
