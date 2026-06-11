@@ -16,6 +16,7 @@ import {
   copyCitation,
   copyBibliography,
 } from '../lib/citations'
+import Dropdown from './Dropdown'
 
 export const CITATION_STYLES = [
   { id: 'apa', label: 'APA 7' },
@@ -133,18 +134,13 @@ export default function CitationGenerator({ style, styleLabel }) {
       </p>
 
       {/* Style switcher — dropdown on phones, pill tabs from sm up */}
-      <select
+      <Dropdown
+        className="mt-5 sm:hidden w-full max-w-xs"
+        ariaLabel="Choose citation style"
+        options={CITATION_STYLES.map(({ id, label }) => ({ value: id, label }))}
         value={style}
-        onChange={(e) => navigate(`/${e.target.value}-citation-generator`)}
-        aria-label="Choose citation style"
-        className="mt-5 sm:hidden w-full max-w-xs block rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
-      >
-        {CITATION_STYLES.map(({ id, label }) => (
-          <option key={id} value={id}>
-            {label}
-          </option>
-        ))}
-      </select>
+        onChange={(id) => navigate(`/${id}-citation-generator`)}
+      />
       <div className="mt-5 hidden sm:inline-flex gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-1">
         {CITATION_STYLES.map(({ id, label }) => (
           <NavLink

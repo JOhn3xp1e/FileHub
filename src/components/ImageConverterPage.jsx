@@ -13,6 +13,7 @@ import {
   toDrawableBlob,
   isHeic,
 } from '../lib/imageUtils'
+import Dropdown from './Dropdown'
 
 // One sidebar entry covers all of these; each stays its own route for SEO.
 // Keep in sync with the converter entries in App.jsx.
@@ -201,18 +202,13 @@ export default function ImageConverterPage({
         </p>
 
         {/* Conversion switcher — dropdown on phones, pill tabs from sm up */}
-        <select
+        <Dropdown
+          className="mt-5 sm:hidden w-full max-w-xs mx-auto"
+          ariaLabel="Choose conversion"
+          options={IMAGE_CONVERTERS.map(({ id, label }) => ({ value: id, label }))}
           value={pathname.slice(1)}
-          onChange={(e) => navigate(`/${e.target.value}`)}
-          aria-label="Choose conversion"
-          className="mt-5 sm:hidden w-full max-w-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
-        >
-          {IMAGE_CONVERTERS.map(({ id, label }) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
-        </select>
+          onChange={(id) => navigate(`/${id}`)}
+        />
         <div className="mt-5 hidden sm:inline-flex flex-wrap justify-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-1">
           {IMAGE_CONVERTERS.map(({ id, label }) => (
             <NavLink
