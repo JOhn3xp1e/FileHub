@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Files, Moon, Sun, Menu } from 'lucide-react'
+import InstallButton from './InstallButton'
 
 export default function Header({ onMenuClick }) {
   const [dark, setDark] = useState(false)
@@ -33,9 +34,10 @@ export default function Header({ onMenuClick }) {
 
         {/* Right side */}
         <div className="flex items-center gap-3">
-          <span className="hidden sm:inline text-xs font-medium text-slate-400 dark:text-slate-500">
+          <span className="hidden md:inline text-xs font-medium text-slate-400 dark:text-slate-500">
             Free &bull; No uploads &bull; No sign-up
           </span>
+          <InstallButton />
           <button
             aria-label="Toggle theme"
             onClick={() => setDark((d) => !d)}
