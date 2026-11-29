@@ -40,6 +40,42 @@ const QUICK_START = [
 
 const SUGGESTED = ['pdf-merge', 'jpg-to-png', 'qr-generator']
 
+/* ---------- Motion helpers ---------- */
+const reducedMotion = () =>
+  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/** Counts from 0 up to `target` with an ease-out curve (instant under reduced motion). */
+function useCountUp(target, duration = 1100) {
+  const [value, setValue] = useState(() => (reducedMotion() ? target : 0))
+  useEffect(() => {
+    if (reducedMotion()) {
+      setValue(target)
+      return
+    }
+    let raf
+    const start = performance.now()
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / duration)
+      setValue(p === 1 ? target : target * (1 - Math.pow(2, -10 * p)))
+      if (p < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [target, duration])
+  return value
+}
+
+function AnimatedNumber({ value, decimals = 0 }) {
+  const v = useCountUp(value)
+  return <>{v.toFixed(decimals)}</>
+}
+
+/** "24.2 MB" → <AnimatedNumber 24.2 /> and "MB" */
+function splitBytes(bytes) {
+  const [num, unit] = formatBytes(bytes).split(' ')
+  return { num: parseFloat(num), decimals: (num.split('.')[1] || '').length, unit }
+}
+
 /* ---------- Weekly activity: one series, so bars in ink, no legend ---------- */
 function WeeklyBars({ days }) {
   const [hover, setHover] = useState(null)
@@ -63,17 +99,17 @@ function WeeklyBars({ days }) {
               onMouseEnter={() => setHover(i)}
             >
               <div
-                className={`w-full max-w-[28px] rounded-t-[4px] transition-colors ${
+                className={`w-full max-w-[28px] rounded-t-[4px] origin-bottom animate-grow-y transition-colors ${
                   d.count
                     ? hover === i
                       ? 'bg-ink-600 dark:bg-ink-200'
                       : 'bg-ink dark:bg-white'
                     : 'bg-ink-100 dark:bg-white/10'
                 }`}
-                style={{ height: h }}
+                style={{ height: h, animationDelay: `${250 + i * 60}ms` }}
               />
               {hover === i && (
-                <div className="absolute bottom-full mb-2 z-10 whitespace-nowrap rounded-lg bg-ink dark:bg-white px-2.5 py-1.5 text-[11px] font-medium text-white dark:text-ink shadow-lg">
+                <div className="absolute bottom-full mb-2 z-10 whitespace-nowrap animate-scale-in rounded-lg bg-ink dark:bg-white px-2.5 py-1.5 text-[11px] font-medium text-white dark:text-ink shadow-lg">
                   {d.long} &middot; {d.count} file{d.count === 1 ? '' : 's'}
                 </div>
               )}
@@ -116,7 +152,13 @@ function WeeklyBars({ days }) {
 function Ring({ value, total }) {
   const r = 52
   const c = 2 * Math.PI * r
-  const pct = total ? value / total : 0
+  // Start empty and let the stroke draw itself in after the first paint
+  const [drawn, setDrawn] = useState(reducedMotion)
+  useEffect(() => {
+    const t = setTimeout(() => setDrawn(true), 300)
+    return () => clearTimeout(t)
+  }, [])
+  const pct = drawn && total ? value / total : 0
   return (
     <div className="relative w-[124px] h-[124px] shrink-0">
       <svg viewBox="0 0 124 124" className="w-full h-full -rotate-90" aria-hidden="true">
@@ -129,7 +171,7 @@ function Ring({ value, total }) {
           strokeWidth="5"
           strokeLinecap="round"
           strokeDasharray={`${c * pct} ${c}`}
-          className="stroke-ink dark:stroke-white"
+          className="stroke-ink dark:stroke-white transition-[stroke-dasharray] duration-[1400ms] ease-out-expo"
         />
         <circle
           cx="62"
@@ -143,7 +185,7 @@ function Ring({ value, total }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-xl font-semibold tracking-[-0.03em] text-ink dark:text-white">
-          {value}/{total}
+          <AnimatedNumber value={value} />/{total}
         </span>
         <span className="text-[10px] text-ink-400">tools</span>
       </div>
@@ -259,8 +301,8 @@ export default function Dashboard() {
           <CardTitle dark>Overview</CardTitle>
           <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
             <div className="flex items-center gap-2.5">
-              <span className="text-[44px] leading-none font-semibold tracking-[-0.04em]">
-                {downloads.length}
+              <span className="text-[44px] leading-none font-semibold tracking-[-0.04em] tabular-nums">
+                <AnimatedNumber value={downloads.length} />
               </span>
               <span className="text-xs leading-4 text-ink-300">
                 Files created
@@ -269,11 +311,11 @@ export default function Dashboard() {
               </span>
             </div>
             <div className="flex items-center gap-2.5">
-              <span className="text-[44px] leading-none font-semibold tracking-[-0.04em]">
-                {formatBytes(stats.bytes).split(' ')[0]}
+              <span className="text-[44px] leading-none font-semibold tracking-[-0.04em] tabular-nums">
+                <AnimatedNumber value={splitBytes(stats.bytes).num} decimals={splitBytes(stats.bytes).decimals} />
               </span>
               <span className="text-xs leading-4 text-ink-300">
-                {formatBytes(stats.bytes).split(' ')[1]} of files
+                {splitBytes(stats.bytes).unit} of files
                 <br />
                 downloaded
               </span>
@@ -294,8 +336,8 @@ export default function Dashboard() {
                   }`}
                 >
                   <Icon size={20} />
-                  <span className="mt-2 text-[28px] leading-none font-semibold tracking-[-0.03em]">
-                    {stats.byKind[k]}
+                  <span className="mt-2 text-[28px] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+                    <AnimatedNumber value={stats.byKind[k]} />
                   </span>
                   <span className="mt-1 text-[11px] font-medium text-ink-500">{label}</span>
                 </div>

@@ -13,7 +13,7 @@ import {
 import { TOOL_GROUPS, findGroup, itemOwnsRoute } from './toolCatalog'
 
 const rowBase =
-  'w-full flex items-center gap-3 px-3.5 py-2 rounded-[14px] text-sm font-medium transition-colors'
+  'w-full flex items-center gap-3 px-3.5 py-2 rounded-[14px] text-sm font-medium transition-[color,background-color,transform] duration-200 active:scale-[0.98]'
 const rowActive = 'bg-ink text-white dark:bg-white dark:text-ink'
 const rowIdle =
   'text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-white/5 hover:text-ink dark:hover:text-white'
@@ -76,8 +76,15 @@ function SidebarContent({ onNavigate }) {
                 {group.label}
               </Link>
 
-              {/* The open family lists its tools underneath */}
-              {open && (
+              {/* The open family lists its tools underneath; the 0fr→1fr grid
+                  row animates the height open and closed */}
+              <div
+                aria-hidden={!open}
+                className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out-expo ${
+                  open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                }`}
+              >
+                <div className="min-h-0 overflow-hidden">
                 <div className="mt-1 mb-1.5 ml-[26px] pl-3 border-l border-ink-100 dark:border-white/10 space-y-0.5">
                   {group.items.map((item) => {
                     const active = itemOwnsRoute(item, routeId)
@@ -86,16 +93,19 @@ function SidebarContent({ onNavigate }) {
                         key={item.id}
                         to={`/${item.id}`}
                         onClick={onNavigate}
+                        tabIndex={open ? undefined : -1}
                         aria-current={active ? 'page' : undefined}
-                        className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-[10px] text-[13px] transition-colors ${
+                        className={`group/sub flex items-center gap-2.5 px-2.5 py-1.5 rounded-[10px] text-[13px] transition-[color,background-color,transform] duration-200 active:scale-[0.97] ${
                           active
                             ? 'text-ink dark:text-white font-semibold bg-ink-50 dark:bg-white/10'
-                            : 'text-ink-500 dark:text-ink-300 font-medium hover:text-ink dark:hover:text-white'
+                            : 'text-ink-500 dark:text-ink-300 font-medium hover:text-ink dark:hover:text-white hover:translate-x-0.5'
                         }`}
                       >
                         <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            active ? 'bg-ink dark:bg-white' : 'bg-ink-200 dark:bg-ink-600'
+                          className={`h-1.5 rounded-full transition-all duration-300 ease-spring ${
+                            active
+                              ? 'w-3 bg-ink dark:bg-white'
+                              : 'w-1.5 bg-ink-200 dark:bg-ink-600 group-hover/sub:bg-ink-400'
                           }`}
                         />
                         {item.label}
@@ -103,7 +113,8 @@ function SidebarContent({ onNavigate }) {
                     )
                   })}
                 </div>
-              )}
+                </div>
+              </div>
             </div>
           )
         })}

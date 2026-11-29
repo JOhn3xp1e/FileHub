@@ -71,7 +71,7 @@ export default function InstallButton() {
   }
 
   const btnClass =
-    'inline-flex items-center gap-2 h-[42px] px-4 sm:px-5 rounded-full bg-ink hover:bg-ink-800 text-white dark:bg-white dark:text-ink dark:hover:bg-ink-100 text-sm font-medium transition-colors'
+    'inline-flex items-center gap-2 h-[42px] px-4 sm:px-5 rounded-full bg-ink hover:bg-ink-800 text-white dark:bg-white dark:text-ink dark:hover:bg-ink-100 text-sm font-medium transition-[background-color,transform,box-shadow] duration-200 hover:shadow-lg hover:shadow-black/15 active:scale-95'
 
   return (
     <div className="relative" ref={popRef}>
@@ -82,7 +82,7 @@ export default function InstallButton() {
       </button>
 
       {showHelp && (
-        <div className="absolute right-0 mt-2 w-72 z-50 rounded-2xl bg-white dark:bg-ink-800 ring-1 ring-black/5 dark:ring-white/10 shadow-xl p-4 text-left">
+        <div className="absolute right-0 mt-2 w-72 z-50 origin-top-right animate-scale-in rounded-2xl bg-white dark:bg-ink-800 ring-1 ring-black/5 dark:ring-white/10 shadow-xl p-4 text-left">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-bold text-ink dark:text-white">
               Install FileHub

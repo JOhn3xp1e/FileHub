@@ -85,7 +85,7 @@ export function PillTabs({ items, className }) {
           className={({ isActive }) => {
             const active = isActive || (match && match.some((m) => pathname.includes(m)))
             return cx(
-              'px-[18px] py-2.5 rounded-full text-[13px] font-medium transition-colors',
+              'px-[18px] py-2.5 rounded-full text-[13px] font-medium transition-[color,background-color,transform,box-shadow] duration-200 active:scale-95 hover:shadow-md hover:shadow-black/5',
               active
                 ? 'bg-ink text-white dark:bg-white dark:text-ink'
                 : 'bg-white text-ink-700 hover:bg-ink-50 dark:bg-ink-800 dark:text-ink-200 dark:hover:bg-ink-700'
@@ -101,14 +101,28 @@ export function PillTabs({ items, className }) {
 
 /** Segmented control. `dark` styles it for use inside a DarkCard. */
 export function Segmented({ options, value, onChange, dark = false, className }) {
+  const index = options.findIndex((o) => o.value === value)
+  // One segment's width: the track minus padding (8px) and gaps (4px each), split evenly
+  const seg = `((100% - 8px - ${options.length - 1} * 4px) / ${options.length})`
   return (
     <div
       className={cx(
-        'flex gap-1 p-1 rounded-full',
+        'relative flex gap-1 p-1 rounded-full',
         dark ? 'bg-white/10' : 'bg-ink-50 dark:bg-ink-800',
         className
       )}
     >
+      {/* Sliding thumb behind the active option */}
+      {index >= 0 && (
+        <span
+          aria-hidden="true"
+          className={cx(
+            'absolute top-1 bottom-1 rounded-full shadow-sm transition-[left] duration-500 ease-spring',
+            dark ? 'bg-white' : 'bg-ink dark:bg-white'
+          )}
+          style={{ width: `calc${seg}`, left: `calc(4px + ${index} * (${seg} + 4px))` }}
+        />
+      )}
       {options.map(({ value: v, label }) => {
         const active = v === value
         return (
@@ -116,12 +130,13 @@ export function Segmented({ options, value, onChange, dark = false, className })
             key={v}
             type="button"
             onClick={() => onChange(v)}
+            aria-pressed={active}
             className={cx(
-              'flex-1 py-2 rounded-full text-xs transition-colors',
+              'relative flex-1 py-2 rounded-full text-xs transition-[color,transform] duration-200 active:scale-[0.96]',
               active
                 ? dark
-                  ? 'bg-white text-ink font-semibold'
-                  : 'bg-ink text-white font-semibold dark:bg-white dark:text-ink'
+                  ? 'text-ink font-semibold'
+                  : 'text-white font-semibold dark:text-ink'
                 : dark
                 ? 'text-ink-300 font-medium hover:text-white'
                 : 'text-ink-500 font-medium hover:text-ink dark:text-ink-300 dark:hover:text-white'
@@ -145,7 +160,7 @@ export function Toggle({ checked, onChange, label, dark = true }) {
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={cx(
-        'w-[42px] h-6 rounded-full relative shrink-0 transition-colors',
+        'w-[42px] h-6 rounded-full relative shrink-0 transition-[background-color,transform] duration-300 active:scale-95',
         checked
           ? dark
             ? 'bg-white'
@@ -157,7 +172,7 @@ export function Toggle({ checked, onChange, label, dark = true }) {
     >
       <span
         className={cx(
-          'absolute top-[3px] w-[18px] h-[18px] rounded-full transition-all',
+          'absolute top-[3px] w-[18px] h-[18px] rounded-full shadow-sm transition-all duration-500 ease-spring',
           checked ? 'left-[21px]' : 'left-[3px]',
           checked ? (dark ? 'bg-ink' : 'bg-white dark:bg-ink') : 'bg-white'
         )}
@@ -208,7 +223,7 @@ export function PillButton({ variant = 'dark', className, children, ...rest }) {
     <button
       type="button"
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-full text-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center gap-2 rounded-full text-sm transition-[color,background-color,box-shadow,transform,opacity] duration-200 enabled:hover:shadow-lg enabled:hover:shadow-black/10 enabled:active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed',
         styles[variant],
         className
       )}
@@ -226,7 +241,7 @@ export function IconButton({ label, className, children, ...rest }) {
       type="button"
       aria-label={label}
       className={cx(
-        'w-[46px] h-[46px] rounded-full bg-white dark:bg-ink-800 text-ink dark:text-white flex items-center justify-center hover:bg-ink-50 dark:hover:bg-ink-700 transition-colors',
+        'w-[46px] h-[46px] rounded-full bg-white dark:bg-ink-800 text-ink dark:text-white flex items-center justify-center hover:bg-ink-50 dark:hover:bg-ink-700 transition-[background-color,transform] duration-200 active:scale-90',
         className
       )}
       {...rest}

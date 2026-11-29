@@ -40,6 +40,19 @@ export default {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
       },
+      // Motion. Keyframes live in index.css so the route-entrance rules there
+      // can share them; these utilities reference the same names.
+      transitionTimingFunction: {
+        spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+      animation: {
+        'fade-up': 'fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'fade-in': 'fade-in 0.4s ease-out both',
+        'scale-in': 'scale-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) both',
+        'grow-y': 'grow-y 0.8s cubic-bezier(0.16, 1, 0.3, 1) both',
+        'spin-in': 'spin-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both',
+      },
     },
   },
   plugins: [],

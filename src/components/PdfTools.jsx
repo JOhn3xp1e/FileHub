@@ -182,11 +182,11 @@ export default function PdfTools() {
             }}
             onDragLeave={() => setDragActive(false)}
             onDrop={onDropFiles}
-            className={`w-full rounded-4xl border-[1.5px] border-dashed flex flex-col items-center text-center px-6 transition-colors ${
+            className={`w-full rounded-4xl border-[1.5px] border-dashed flex flex-col items-center text-center px-6 transition-[background-color,border-color,transform] duration-300 ease-out-expo active:scale-[0.99] ${
               empty ? 'py-14 sm:py-16' : 'py-8'
             } ${
               dragActive
-                ? 'border-ink bg-white dark:border-white dark:bg-white/10'
+                ? 'border-ink bg-white dark:border-white dark:bg-white/10 scale-[1.015]'
                 : 'border-ink-400 bg-white/55 hover:bg-white/80 dark:border-ink-500 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]'
             }`}
           >
@@ -234,7 +234,7 @@ export default function PdfTools() {
                   e.preventDefault()
                   reorder(file.id)
                 }}
-                className={`bg-white dark:bg-ink rounded-[20px] shadow-card pl-3.5 pr-4 py-3 flex items-center gap-3.5 transition ${
+                className={`bg-white dark:bg-ink rounded-[20px] shadow-card pl-3.5 pr-4 py-3 flex items-center gap-3.5 animate-fade-up [animation-fill-mode:backwards] transition ${
                   dragId === file.id
                     ? 'opacity-60 ring-[1.5px] ring-ink dark:ring-white'
                     : 'dark:ring-1 dark:ring-white/5'

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Header from './components/Header'
 import Sidebar from './components/Sidebar'
@@ -493,6 +493,15 @@ function App() {
   const mainRef = useRef(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
+  // Page entrance animation: .route-enter is on for ~1s after each navigation
+  // (see index.css). Set before paint so the new page never flashes in first.
+  const [entering, setEntering] = useState(true)
+  useLayoutEffect(() => {
+    setEntering(true)
+    const t = setTimeout(() => setEntering(false), 1100)
+    return () => clearTimeout(t)
+  }, [pathname])
+
   useEffect(() => {
     mainRef.current?.scrollTo(0, 0)
     setSidebarOpen(false)
@@ -509,6 +518,7 @@ function App() {
           <Header onMenuClick={() => setSidebarOpen(true)} />
           {/* Negative margin + padding gives card shadows room inside the scroller */}
           <main ref={mainRef} className="flex-1 overflow-y-auto lg:-mx-5 lg:px-5">
+            <div className={entering ? 'route-enter' : undefined}>
             <Routes>
               <Route path="/" element={<DashboardPage />} />
               {tools.map((tool) => (
@@ -522,6 +532,7 @@ function App() {
               ))}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </div>
             <Footer />
           </main>
         </div>
