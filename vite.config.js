@@ -23,8 +23,8 @@ export default defineConfig({
         short_name: 'FileHub',
         description:
           'Free file tools — convert images, extract MP3 from video, merge and split PDFs. 100% private: everything runs in your browser, no uploads.',
-        theme_color: '#2563eb',
-        background_color: '#f1f5f9',
+        theme_color: '#1c1c1e',
+        background_color: '#ededf0',
         display: 'standalone',
         start_url: '/',
         scope: '/',

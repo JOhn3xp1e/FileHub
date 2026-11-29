@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import {
-  Files,
   LayoutDashboard,
   Layers,
   Minimize2,
@@ -11,6 +10,7 @@ import {
   X,
 } from 'lucide-react'
 import { TOOL_GROUPS, findGroup, itemOwnsRoute } from './toolCatalog'
+import BrandMark from './BrandMark'
 
 const rowBase =
   'w-full flex items-center gap-3 px-3.5 py-2 rounded-[14px] text-sm font-medium transition-[color,background-color,transform] duration-200 active:scale-[0.98]'
@@ -41,9 +41,7 @@ function SidebarContent({ onNavigate }) {
     <>
       {/* Brand */}
       <Link to="/" onClick={onNavigate} className="px-6 pt-7 pb-2 flex items-center gap-2.5">
-        <span className="w-[34px] h-[34px] bg-ink dark:bg-white rounded-[10px] flex items-center justify-center">
-          <Files size={18} className="text-white dark:text-ink" />
-        </span>
+        <BrandMark size={34} />
         <span className="text-ink dark:text-white font-bold text-[21px] tracking-[-0.03em]">
           FileHub
         </span>

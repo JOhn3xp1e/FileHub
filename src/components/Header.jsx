@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Files, Moon, Sun, Menu } from 'lucide-react'
+import { Moon, Sun, Menu } from 'lucide-react'
 import InstallButton from './InstallButton'
+import BrandMark from './BrandMark'
 
 export default function Header({ onMenuClick }) {
   const [dark, setDark] = useState(false)
@@ -22,9 +23,7 @@ export default function Header({ onMenuClick }) {
           <Menu size={19} />
         </button>
         <Link to="/" className="flex items-center gap-2.5">
-          <span className="w-8 h-8 bg-ink dark:bg-white rounded-[10px] flex items-center justify-center">
-            <Files size={16} className="text-white dark:text-ink" />
-          </span>
+          <BrandMark size={32} />
           <span className="text-ink dark:text-white font-bold text-lg tracking-[-0.03em]">
             FileHub
           </span>
