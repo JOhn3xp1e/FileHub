@@ -1,0 +1,11 @@
+# Cloudflare static asset headers (mirrors vercel.json).
+# Cross-origin isolation enables SharedArrayBuffer for the multithreaded
+# ffmpeg core.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cache-Control: no-cache
+
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

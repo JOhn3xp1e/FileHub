@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers static-assets deploy (`npx wrangler deploy`).
+  // `name` must match the Worker/project name in the Cloudflare dashboard.
+  "name": "filehub",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist",
+    // Client-side routes (/pdf-merge, /qr-generator, ...) fall back to index.html
+    "not_found_handling": "single-page-application"
+  }
+}

@@ -3,7 +3,8 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // Cross-origin isolation enables SharedArrayBuffer, which the
-// multithreaded ffmpeg core needs. Mirrored in vercel.json for production.
+// multithreaded ffmpeg core needs. Mirrored for production in vercel.json
+// (Vercel) and public/_headers (Cloudflare).
 const isolationHeaders = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Embedder-Policy': 'require-corp',
@@ -48,10 +49,12 @@ export default defineConfig({
         clientsClaim: true,
         runtimeCaching: [
           {
-            // ffmpeg's heavy wasm core — cache on first conversion, then reuse
-            // offline. Immutable hashed filenames, so CacheFirst is safe.
+            // Heavy wasm engines — cache on first use, then reuse offline. The
+            // ffmpeg core comes from jsDelivr (see src/lib/ffmpeg.js); both it
+            // and our hashed same-origin wasm are immutable, so CacheFirst is safe.
             urlPattern: ({ url, sameOrigin }) =>
-              sameOrigin && url.pathname.endsWith('.wasm'),
+              (sameOrigin && url.pathname.endsWith('.wasm')) ||
+              (url.hostname === 'cdn.jsdelivr.net' && url.pathname.startsWith('/npm/@ffmpeg/')),
             handler: 'CacheFirst',
             options: {
               cacheName: 'filehub-engine',
@@ -103,12 +106,6 @@ export default defineConfig({
   ],
   server: { headers: isolationHeaders },
   preview: { headers: isolationHeaders },
-  build: {
-    // The mt core's worker is small enough for Vite to inline as a data:
-    // URL, but workers can't be spawned from data: URLs under COEP.
-    assetsInlineLimit: (filePath) =>
-      filePath.includes('ffmpeg-core.worker') ? false : undefined,
-  },
   optimizeDeps: {
     // Pre-bundling breaks @ffmpeg/ffmpeg's internal web worker in dev mode
     exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util'],
