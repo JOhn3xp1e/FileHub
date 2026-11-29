@@ -52,7 +52,7 @@ export default function PdfToImage({ format = 'jpg' } = {}) {
         if (renderToken.current !== token) break
         setThumbs((prev) => ({ ...prev, [i]: url }))
       }
-      pdf.destroy()
+      pdf.loadingTask.destroy()
     } catch (err) {
       // Previews are a bonus — conversion still works without them.
       console.error('Page preview rendering failed:', err)
@@ -82,7 +82,7 @@ export default function PdfToImage({ format = 'jpg' } = {}) {
       // pdf.js detaches the buffer it's handed, so each read gets its own copy
       const pdf = await pdfjs.getDocument({ data: buffer.slice(0) }).promise
       const pageCount = pdf.numPages
-      pdf.destroy()
+      pdf.loadingTask.destroy()
       setEntry((e) => ({ ...e, pages: pageCount, status: 'ready' }))
       renderThumbs(buffer.slice(0), pageCount)
     } catch (err) {
@@ -136,7 +136,7 @@ export default function PdfToImage({ format = 'jpg' } = {}) {
         images.push({ name: `${base}-page-${String(i).padStart(pad, '0')}.${ext}`, blob })
         setProgress(Math.round((i / pdf.numPages) * 100))
       }
-      pdf.destroy()
+      pdf.loadingTask.destroy()
 
       if (images.length === 1) {
         downloadBlob(images[0].blob, images[0].name)

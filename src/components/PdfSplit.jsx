@@ -58,7 +58,7 @@ export default function PdfSplit() {
         if (renderToken.current !== token) break
         setThumbs((prev) => ({ ...prev, [i]: url }))
       }
-      pdf.destroy()
+      pdf.loadingTask.destroy()
     } catch (err) {
       // Previews are a bonus — selection still works with placeholder tiles.
       console.error('Page preview rendering failed:', err)

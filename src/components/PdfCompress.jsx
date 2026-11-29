@@ -138,7 +138,7 @@ export default function PdfCompress() {
             outPage.drawImage(img, { x: 0, y: 0, width: base.width, height: base.height })
           }
         } finally {
-          pdf.destroy()
+          pdf.loadingTask.destroy()
         }
         bytes = await out.save()
       }
