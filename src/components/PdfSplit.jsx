@@ -2,14 +2,28 @@ import { useRef, useState } from 'react'
 import JSZip from 'jszip'
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import {
-  Info,
   FileText,
-  Trash2,
+  X,
   Lock,
   Scissors,
   Plus,
   AlertCircle,
+  UploadCloud,
+  Check,
+  ShieldCheck,
 } from 'lucide-react'
+import {
+  PageHeader,
+  PillTabs,
+  PDF_TABS,
+  Card,
+  DarkCard,
+  CardTitle,
+  Segmented,
+  StatList,
+  PillButton,
+  InfoCard,
+} from './ui'
 import { MAX_SIZE, formatBytes, baseName, downloadBlob } from '../lib/imageUtils'
 
 async function loadPdf(buffer) {
@@ -195,30 +209,24 @@ export default function PdfSplit() {
   }
 
   return (
-    <section className="max-w-5xl mx-auto px-6 py-10">
-      <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-        Split PDF Document
-      </h1>
-      <p className="mt-2 text-slate-500 dark:text-slate-400">
-        Extract pages or split your PDF into multiple smaller documents.
-      </p>
+    <section className="px-4 sm:px-6 lg:px-0 pt-2 lg:pt-3">
+      <PageHeader
+        title="Split PDF"
+        subtitle="Extract a page range or split a PDF every N pages."
+      />
 
-      {/* Privacy banner */}
-      <div className="mt-5 flex items-center gap-2.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 text-blue-700 dark:text-blue-300 text-sm rounded-xl px-4 py-3">
-        <Info size={15} className="shrink-0" />
-        Files never leave your device. All processing happens locally in your browser.
-      </div>
+      <PillTabs items={PDF_TABS} className="mt-5" />
 
       {error && (
-        <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-red-500">
+        <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-red-600 dark:text-red-400">
           <AlertCircle size={14} />
           {error}
         </p>
       )}
 
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        {/* Left column */}
-        <div className="lg:col-span-2 space-y-5">
+      <div className="mt-5 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
+        {/* Left: file + page selection */}
+        <div className="space-y-3.5">
           <input
             ref={inputRef}
             type="file"
@@ -243,65 +251,72 @@ export default function PdfSplit() {
                 setDragActive(false)
                 addFile(e.dataTransfer.files)
               }}
-              className={`w-full border-2 border-dashed rounded-xl py-14 flex flex-col items-center transition-colors ${
+              className={`w-full rounded-4xl border-[1.5px] border-dashed flex flex-col items-center text-center px-6 py-14 sm:py-16 transition-colors ${
                 dragActive
-                  ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400'
-                  : 'border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50/30 dark:hover:bg-blue-950/20'
+                  ? 'border-ink bg-white dark:border-white dark:bg-white/10'
+                  : 'border-ink-400 bg-white/55 hover:bg-white/80 dark:border-ink-500 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]'
               }`}
             >
-              <span className="w-9 h-9 rounded-full border border-current flex items-center justify-center">
-                <Plus size={16} />
+              <span className="w-[60px] h-[60px] rounded-full bg-ink dark:bg-white flex items-center justify-center">
+                <UploadCloud size={24} className="text-white dark:text-ink" />
               </span>
-              <span className="mt-2.5 text-sm font-semibold">
+              <span className="mt-4 text-[17px] font-medium text-ink dark:text-white">
                 Drop your PDF here or click to browse
               </span>
-              <span className="mt-0.5 text-xs opacity-70">One PDF up to 50MB</span>
+              <span className="mt-1 text-[13px] text-ink-400">One PDF up to 50MB</span>
+              <span className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white dark:bg-transparent ring-[1.5px] ring-inset ring-ink dark:ring-white/60 text-[13px] font-medium text-ink dark:text-white">
+                <Plus size={15} />
+                Select file
+              </span>
             </button>
           )}
 
           {entry && (
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm px-4 py-3.5 flex items-center gap-3">
-              <div className="w-12 h-14 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md flex items-center justify-center shrink-0">
-                <FileText size={18} className="text-slate-400 dark:text-slate-500" />
-              </div>
+            <Card className="rounded-3xl pl-3.5 pr-4 py-3 flex items-center gap-3.5">
+              <span className="w-10 h-12 rounded-[10px] bg-ink dark:bg-white flex items-center justify-center shrink-0 text-[10px] font-bold text-white dark:text-ink">
+                PDF
+              </span>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
+                <p className="text-sm font-medium text-ink dark:text-white truncate">
                   {entry.name}
                 </p>
-                <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
-                  {formatBytes(entry.size)} &bull;{' '}
+                <p className="text-xs text-ink-400 mt-0.5">
                   {entry.status === 'loading' && 'Reading...'}
                   {entry.status === 'ready' &&
-                    `${entry.pages} Page${entry.pages === 1 ? '' : 's'}`}
+                    `${entry.pages} page${entry.pages === 1 ? '' : 's'}`}
                   {entry.status === 'error' && (
-                    <span className="text-red-500">{entry.errorMsg}</span>
+                    <span className="text-red-600 dark:text-red-400">{entry.errorMsg}</span>
                   )}
+                  {' '}&middot; {formatBytes(entry.size)}
                 </p>
               </div>
               <button
                 aria-label="Remove file"
                 onClick={removeFile}
-                className="w-8 h-8 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center justify-center transition-colors shrink-0"
+                className="w-8 h-8 -mr-1 rounded-full text-ink-500 hover:text-ink hover:bg-ink-50 dark:hover:text-white dark:hover:bg-white/10 flex items-center justify-center transition-colors shrink-0"
               >
-                <Trash2 size={15} />
+                <X size={16} />
               </button>
-            </div>
+            </Card>
           )}
 
           {/* Page selection */}
           {entry?.status === 'ready' && (
-            <div
-              className={`bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 ${
+            <Card
+              className={`p-5 sm:p-6 transition-opacity ${
                 mode !== 'range' ? 'opacity-50 pointer-events-none' : ''
               }`}
             >
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-slate-900 dark:text-white">Select Pages</h2>
-                <p className="text-xs text-slate-400 dark:text-slate-500">
-                  {selected.size} of {entry.pages} selected
-                </p>
-              </div>
-              <div className="mt-4 grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3 max-h-80 overflow-y-auto pr-1">
+              <CardTitle
+                actions={
+                  <span className="text-xs text-ink-400">
+                    {selected.size} of {entry.pages} selected
+                  </span>
+                }
+              >
+                Select Pages
+              </CardTitle>
+              <div className="mt-5 grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3 max-h-[420px] overflow-y-auto p-1 -m-1">
                 {Array.from({ length: entry.pages }, (_, i) => i + 1).map((page) => {
                   const isSelected = selected.has(page)
                   const thumb = thumbs[page]
@@ -309,97 +324,75 @@ export default function PdfSplit() {
                     <button
                       key={page}
                       onClick={() => togglePage(page)}
-                      className={`relative aspect-[3/4] rounded-lg border-2 overflow-hidden flex flex-col items-center justify-center gap-1 transition-colors ${
+                      aria-pressed={isSelected}
+                      className={`relative aspect-[3/4] rounded-xl overflow-hidden flex items-center justify-center bg-ink-25 dark:bg-ink-800 transition ${
                         isSelected
-                          ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40'
-                          : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-blue-300'
+                          ? 'ring-2 ring-ink dark:ring-white'
+                          : 'ring-1 ring-ink-100 hover:ring-ink-300 dark:ring-white/10 dark:hover:ring-white/30'
                       }`}
                     >
                       {thumb ? (
-                        <>
-                          <img
-                            src={thumb}
-                            alt={`Page ${page}`}
-                            className="absolute inset-0 w-full h-full object-cover"
-                          />
-                          {isSelected && (
-                            <span className="absolute inset-0 bg-blue-500/20" />
-                          )}
-                          <span
-                            className={`absolute bottom-1 right-1 text-[9px] font-bold px-1.5 py-0.5 rounded ${
-                              isSelected ? 'bg-blue-600 text-white' : 'bg-black/50 text-white'
-                            }`}
-                          >
-                            {page}
-                          </span>
-                        </>
+                        <img
+                          src={thumb}
+                          alt={`Page ${page}`}
+                          className="absolute inset-0 w-full h-full object-cover"
+                        />
                       ) : (
-                        <>
-                          <FileText
-                            size={16}
-                            className={
-                              isSelected
-                                ? 'text-blue-500'
-                                : 'text-slate-300 dark:text-slate-600'
-                            }
-                          />
-                          <span
-                            className={`text-[10px] font-semibold ${
-                              isSelected
-                                ? 'text-blue-600 dark:text-blue-400'
-                                : 'text-slate-400 dark:text-slate-500'
-                            }`}
-                          >
-                            {page}
-                          </span>
-                        </>
+                        <FileText size={16} className="text-ink-300 dark:text-ink-600" />
                       )}
+                      {isSelected && (
+                        <span className="absolute top-1 right-1 w-[18px] h-[18px] rounded-full bg-ink dark:bg-white flex items-center justify-center">
+                          <Check size={11} strokeWidth={3} className="text-white dark:text-ink" />
+                        </span>
+                      )}
+                      <span
+                        className={`absolute bottom-1 right-1 min-w-[18px] text-center text-[9px] font-bold px-1 py-0.5 rounded-md ${
+                          isSelected
+                            ? 'bg-ink text-white dark:bg-white dark:text-ink'
+                            : 'bg-ink-100 text-ink-500 dark:bg-ink-700 dark:text-ink-300'
+                        }`}
+                      >
+                        {page}
+                      </span>
                     </button>
                   )
                 })}
               </div>
-              <p className="mt-3 text-center text-[10px] text-slate-400 dark:text-slate-500">
-                Click pages to select or deselect them
-              </p>
-            </div>
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-ink-500 dark:text-ink-300">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-3 h-3.5 rounded-[3px] ring-2 ring-ink dark:ring-white" />
+                  Selected
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-3 h-3.5 rounded-[3px] bg-ink-25 ring-1 ring-ink-100 dark:bg-ink-800 dark:ring-white/10" />
+                  Not included
+                </span>
+                <span className="text-ink-400">Click pages to select or deselect them</span>
+              </div>
+            </Card>
           )}
         </div>
 
-        {/* Right column */}
-        <div className="space-y-5">
-          {/* Split options */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
-            <h2 className="font-bold text-slate-900 dark:text-white">Split Options</h2>
+        {/* Right: split options + privacy */}
+        <div className="space-y-5 lg:sticky lg:top-0">
+          <DarkCard className="p-6">
+            <CardTitle dark>Split Options</CardTitle>
 
-            <div className="mt-4 grid grid-cols-2 gap-1 bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
-              <button
-                onClick={() => setMode('range')}
-                className={`py-2 rounded-md text-xs font-semibold transition-colors ${
-                  mode === 'range'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                Extract Range
-              </button>
-              <button
-                onClick={() => setMode('every')}
-                className={`py-2 rounded-md text-xs font-semibold transition-colors ${
-                  mode === 'every'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                Every N Pages
-              </button>
-            </div>
+            <Segmented
+              dark
+              className="mt-5"
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: 'range', label: 'Extract Range' },
+                { value: 'every', label: 'Every N Pages' },
+              ]}
+            />
 
             {mode === 'range' ? (
-              <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className="mt-5 grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    From
-                  </label>
+                  <label className="text-xs text-ink-300">From</label>
                   <input
                     type="number"
                     min="1"
@@ -407,13 +400,11 @@ export default function PdfSplit() {
                     value={from}
                     onChange={(e) => onFromChange(e.target.value)}
                     disabled={!pages}
-                    className="mt-1.5 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 disabled:opacity-50"
+                    className="mt-2 w-full rounded-2xl bg-white/[0.08] ring-1 ring-inset ring-white/10 px-4 py-3 text-sm text-white focus:outline-none focus:ring-white/40 disabled:opacity-50"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    To
-                  </label>
+                  <label className="text-xs text-ink-300">To</label>
                   <input
                     type="number"
                     min="1"
@@ -421,15 +412,13 @@ export default function PdfSplit() {
                     value={to}
                     onChange={(e) => onToChange(e.target.value)}
                     disabled={!pages}
-                    className="mt-1.5 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 disabled:opacity-50"
+                    className="mt-2 w-full rounded-2xl bg-white/[0.08] ring-1 ring-inset ring-white/10 px-4 py-3 text-sm text-white focus:outline-none focus:ring-white/40 disabled:opacity-50"
                   />
                 </div>
               </div>
             ) : (
-              <div className="mt-4">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Pages per file
-                </label>
+              <div className="mt-5">
+                <label className="text-xs text-ink-300">Pages per file</label>
                 <input
                   type="number"
                   min="1"
@@ -437,47 +426,48 @@ export default function PdfSplit() {
                   value={everyN}
                   onChange={(e) => setEveryN(e.target.value)}
                   disabled={!pages}
-                  className="mt-1.5 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 disabled:opacity-50"
+                  className="mt-2 w-full rounded-2xl bg-white/[0.08] ring-1 ring-inset ring-white/10 px-4 py-3 text-sm text-white focus:outline-none focus:ring-white/40 disabled:opacity-50"
                 />
               </div>
             )}
 
-            <dl className="mt-4 space-y-2.5 text-sm border-t border-slate-100 dark:border-slate-800 pt-4">
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Selected Pages</dt>
-                <dd className="font-semibold text-slate-800 dark:text-slate-200">
-                  {entry?.status === 'ready' ? selectedCount : '—'}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Output Files</dt>
-                <dd className="font-semibold text-slate-800 dark:text-slate-200">
-                  {entry?.status === 'ready' && outputFiles > 0 ? outputFiles : '—'}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Est. Size</dt>
-                <dd className="font-semibold text-blue-600 dark:text-blue-400">{estSize}</dd>
-              </div>
-            </dl>
+            <StatList
+              className="mt-3"
+              items={[
+                {
+                  label: 'Selected Pages',
+                  value: entry?.status === 'ready' ? selectedCount : '—',
+                },
+                {
+                  label: 'Output Files',
+                  value: entry?.status === 'ready' && outputFiles > 0 ? outputFiles : '—',
+                },
+                { label: 'Est. Size', value: estSize },
+              ]}
+            />
 
-            <button
+            <PillButton
+              variant="light"
               onClick={split}
               disabled={!canSplit}
-              className="mt-5 w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="mt-6 w-full py-3.5"
             >
-              <Scissors size={15} />
+              <Scissors size={16} />
               {splitting ? 'Splitting...' : 'Split & Download'}
-            </button>
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-slate-400 dark:text-slate-500">
-              <Lock size={10} />
+            </PillButton>
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-ink-400">
+              <Lock size={11} />
               {!entry
                 ? 'Add a PDF to get started'
                 : mode === 'range' && selected.size === 0
                   ? 'Select at least one page'
                   : 'No upload — 100% local split'}
             </p>
-          </div>
+          </DarkCard>
+
+          <InfoCard icon={ShieldCheck} title="One PDF up to 50MB">
+            Pages are rendered and split on this device — nothing is uploaded.
+          </InfoCard>
         </div>
       </div>
     </section>

@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Info,
-  ArrowUp,
-  ArrowDown,
+  ChevronUp,
+  ChevronDown,
   Trash2,
   Copy,
   Check,
@@ -12,10 +12,13 @@ import {
   FileText,
   ArrowDownAZ,
   BookMarked,
+  GraduationCap,
+  ArrowRight,
 } from 'lucide-react'
 import { segmentsToPlain, copyCitation, copyBibliography } from '../lib/citations'
 import { CITATION_STYLES } from './CitationGenerator'
 import { downloadBlob } from '../lib/imageUtils'
+import { PageHeader, Card, DarkCard, CardTitle, PillButton } from './ui'
 
 const keyFor = (style) => `filehub-bibliography-${style}`
 
@@ -184,152 +187,249 @@ export default function BibliographyManager() {
   }
 
   const btn =
-    'inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold px-4 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+    'inline-flex items-center gap-1.5 bg-ink-50 dark:bg-ink-800 text-ink dark:text-white text-xs font-medium px-3.5 py-2 rounded-full enabled:hover:bg-ink-100 dark:enabled:hover:bg-ink-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
+
+  const iconBtn =
+    'w-7 h-7 rounded-full text-ink-500 dark:text-ink-300 enabled:hover:text-ink enabled:hover:bg-white dark:enabled:hover:text-white dark:enabled:hover:bg-white/10 flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed'
+
+  const linkClass =
+    'font-medium text-ink dark:text-white underline underline-offset-2 decoration-ink-300 hover:decoration-ink dark:decoration-ink-500 dark:hover:decoration-white'
 
   return (
-    <section className="max-w-3xl mx-auto px-6 py-10">
-      <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-        Bibliography Manager
-      </h1>
-      <p className="mt-2 text-slate-500 dark:text-slate-400">
-        Reorder the citations you saved in the{' '}
-        <Link to="/apa-citation-generator" className="text-blue-600 dark:text-blue-400 hover:underline">
-          Citation Generator
-        </Link>{' '}
-        and export a finished reference page as PDF or Word — with italics intact.
-      </p>
-
-      <div className="mt-5 flex items-center gap-2.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 text-blue-700 dark:text-blue-300 text-sm rounded-xl px-4 py-3">
-        <Info size={15} className="shrink-0" />
-        Everything is read from and saved in your browser — nothing is sent to a server.
-      </div>
-
-      {/* Style switcher */}
-      <div className="mt-5 inline-flex flex-wrap gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-1">
-        {CITATION_STYLES.map(({ id, label }) => {
-          const count = readBib(id).length
-          return (
-            <button
-              key={id}
-              onClick={() => setStyle(id)}
-              className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                style === id
-                  ? 'bg-blue-600 text-white'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              {label} ({count})
-            </button>
-          )
-        })}
-      </div>
-
-      {/* Toolbar */}
-      <div className="mt-5 flex flex-wrap items-center gap-2.5">
-        <button onClick={exportPdf} disabled={!entries.length} className={btn}>
-          <FileDown size={13} />
-          Export PDF
-        </button>
-        <button onClick={exportDocx} disabled={!entries.length} className={btn}>
-          <FileText size={13} />
-          Export Word
-        </button>
-        <button
-          onClick={async () => {
-            await copyBibliography(entries)
-            flashCopied('all')
-          }}
-          disabled={!entries.length}
-          className={btn}
-        >
-          {copied === 'all' ? <Check size={13} /> : <ClipboardCopy size={13} />}
-          {copied === 'all' ? 'Copied!' : 'Copy All'}
-        </button>
-        <button onClick={sortAlpha} disabled={entries.length < 2} className={btn}>
-          <ArrowDownAZ size={13} />
-          Sort A–Z
-        </button>
-        <button
-          onClick={clearAll}
-          disabled={!entries.length}
-          className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-red-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <Trash2 size={13} />
-          Clear all
-        </button>
-      </div>
-
-      {/* Entries */}
-      {entries.length === 0 ? (
-        <div className="mt-8 flex flex-col items-center py-14 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
-          <BookMarked size={28} className="text-slate-300 dark:text-slate-600" />
-          <p className="mt-3 text-sm text-slate-500 dark:text-slate-400 max-w-xs">
-            No {styleLabel} citations saved yet. Build some in the{' '}
-            <Link
-              to={`/${style}-citation-generator`}
-              className="text-blue-600 dark:text-blue-400 hover:underline"
-            >
-              {styleLabel} Citation Generator
+    <section className="px-4 sm:px-6 lg:px-0 pt-2 lg:pt-3">
+      <PageHeader
+        title="Bibliography Manager"
+        subtitle={
+          <>
+            Reorder the citations you saved in the{' '}
+            <Link to="/apa-citation-generator" className={linkClass}>
+              Citation Generator
             </Link>{' '}
-            and they&apos;ll appear here.
-          </p>
+            and export a finished reference page as PDF or Word — with italics intact.
+          </>
+        }
+      />
+
+      <div className="mt-5 flex flex-col md:flex-row md:items-center gap-3">
+        {/* Style switcher */}
+        <div className="self-start inline-flex flex-wrap gap-1 p-1 bg-white dark:bg-ink-800 rounded-3xl sm:rounded-full shadow-card">
+          {CITATION_STYLES.map(({ id, label }) => {
+            const count = readBib(id).length
+            return (
+              <button
+                key={id}
+                onClick={() => setStyle(id)}
+                className={`inline-flex items-center gap-2 pl-3.5 pr-2 py-1.5 rounded-full text-xs transition-colors ${
+                  style === id
+                    ? 'bg-ink text-white font-semibold dark:bg-white dark:text-ink'
+                    : 'text-ink-700 font-medium hover:bg-ink-50 dark:text-ink-200 dark:hover:bg-ink-700'
+                }`}
+              >
+                {label}
+                <span
+                  className={`min-w-[20px] px-1.5 py-0.5 rounded-full text-[10px] font-semibold text-center ${
+                    style === id
+                      ? 'bg-white/20 text-white dark:bg-ink/10 dark:text-ink'
+                      : 'bg-ink-50 text-ink-500 dark:bg-white/10 dark:text-ink-300'
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            )
+          })}
         </div>
-      ) : (
-        <ol className="mt-6 space-y-2.5">
-          {entries.map((entry, i) => (
-            <li
-              key={entry.id}
-              className="group flex items-start gap-2 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4"
+
+        <div className="flex-1 flex items-center gap-2.5 bg-white dark:bg-ink-800 rounded-3xl md:rounded-full shadow-card px-4 py-2.5 text-xs text-ink-500 dark:text-ink-300">
+          <Info size={14} className="shrink-0 text-ink dark:text-white" />
+          Everything is read from and saved in your browser — nothing is sent to a server.
+        </div>
+      </div>
+
+      <div className="mt-5 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
+        {/* Entries */}
+        <Card className="p-5 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-baseline gap-2">
+              <h2 className="text-lg font-medium tracking-[-0.01em] text-ink dark:text-white">
+                {style === 'mla' ? 'Works Cited' : 'References'}
+              </h2>
+              <span className="text-xs text-ink-400 dark:text-ink-300">
+                {entries.length} {entries.length === 1 ? 'entry' : 'entries'} · {styleLabel}
+              </span>
+            </div>
+
+            {/* Toolbar */}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={async () => {
+                  await copyBibliography(entries)
+                  flashCopied('all')
+                }}
+                disabled={!entries.length}
+                className={btn}
+              >
+                {copied === 'all' ? <Check size={13} /> : <ClipboardCopy size={13} />}
+                {copied === 'all' ? 'Copied!' : 'Copy All'}
+              </button>
+              <button onClick={sortAlpha} disabled={entries.length < 2} className={btn}>
+                <ArrowDownAZ size={13} />
+                Sort A–Z
+              </button>
+              <button
+                onClick={clearAll}
+                disabled={!entries.length}
+                className="inline-flex items-center gap-1.5 px-2 py-2 text-xs font-medium text-ink-400 dark:text-ink-300 enabled:hover:text-red-600 dark:enabled:hover:text-red-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <Trash2 size={13} />
+                Clear all
+              </button>
+            </div>
+          </div>
+
+          {entries.length === 0 ? (
+            <div className="mt-5 flex flex-col items-center py-14 text-center rounded-[20px] border-[1.5px] border-dashed border-ink-150 dark:border-white/15">
+              <span className="w-12 h-12 rounded-full bg-ink-50 dark:bg-ink-800 flex items-center justify-center text-ink-400 dark:text-ink-300">
+                <BookMarked size={20} />
+              </span>
+              <p className="mt-3 text-sm text-ink-500 dark:text-ink-300 max-w-xs">
+                No {styleLabel} citations saved yet. Build some in the{' '}
+                <Link to={`/${style}-citation-generator`} className={linkClass}>
+                  {styleLabel} Citation Generator
+                </Link>{' '}
+                and they&apos;ll appear here.
+              </p>
+            </div>
+          ) : (
+            <>
+              <ol className="mt-5 space-y-2.5">
+                {entries.map((entry, i) => (
+                  <li
+                    key={entry.id}
+                    className="group flex items-start gap-3 bg-ink-50 dark:bg-ink-800 rounded-[18px] px-3.5 py-3.5"
+                  >
+                    <span className="mt-px w-6 h-6 shrink-0 rounded-full bg-white dark:bg-ink flex items-center justify-center text-[11px] font-semibold text-ink dark:text-white">
+                      {i + 1}
+                    </span>
+                    <span className="flex-1 min-w-0 text-[13px] leading-relaxed text-ink-700 dark:text-ink-200 break-words">
+                      <Segments segments={entry.segments} />
+                    </span>
+                    <span className="grid grid-cols-2 sm:flex shrink-0 gap-0.5">
+                      <button
+                        aria-label="Move up"
+                        onClick={() => move(i, -1)}
+                        disabled={i === 0}
+                        className={iconBtn}
+                      >
+                        <ChevronUp size={15} />
+                      </button>
+                      <button
+                        aria-label="Move down"
+                        onClick={() => move(i, 1)}
+                        disabled={i === entries.length - 1}
+                        className={iconBtn}
+                      >
+                        <ChevronDown size={15} />
+                      </button>
+                      <button
+                        aria-label="Copy citation"
+                        onClick={async () => {
+                          await copyCitation(entry.segments)
+                          flashCopied(entry.id)
+                        }}
+                        className={iconBtn}
+                      >
+                        {copied === entry.id ? <Check size={13} /> : <Copy size={13} />}
+                      </button>
+                      <button
+                        aria-label="Delete citation"
+                        onClick={() => remove(entry.id)}
+                        className="w-7 h-7 rounded-full text-ink-500 dark:text-ink-300 hover:text-red-600 hover:bg-white dark:hover:text-red-400 dark:hover:bg-white/10 flex items-center justify-center transition-colors"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-5 flex items-center gap-2 rounded-full bg-ink-25 dark:bg-white/5 px-4 py-2.5 text-[11px] text-ink-500 dark:text-ink-300">
+                <Info size={13} className="shrink-0 text-ink dark:text-white" />
+                Use the arrows to reorder. Changes are saved automatically and shared with the
+                Citation Generator.
+              </p>
+            </>
+          )}
+        </Card>
+
+        {/* Export */}
+        <div className="space-y-5 lg:sticky lg:top-0">
+          <DarkCard className="p-6">
+            <CardTitle dark>Export</CardTitle>
+
+            {/* Decorative reference-page thumbnail */}
+            <div className="mt-6 flex justify-center" aria-hidden="true">
+              <div className="w-[136px] h-[176px] rounded-lg bg-white shadow-card-dark px-4 py-4">
+                <p className="text-center text-[8px] font-semibold text-ink">
+                  {style === 'mla' ? 'Works Cited' : 'References'}
+                </p>
+                <div className="mt-3 space-y-1.5">
+                  {[0, 1, 2, 3].map((n) => (
+                    <div key={n} className="space-y-1">
+                      <div className="h-[3px] rounded-full bg-ink-300" />
+                      <div className="ml-2 h-[3px] w-3/4 rounded-full bg-ink-150" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <p className="mt-5 text-center text-sm font-medium">
+              {style === 'mla' ? 'Works Cited' : 'References'} page · {styleLabel}
+            </p>
+            <p className="mt-1 text-center text-[11px] text-ink-400">
+              {entries.length} {entries.length === 1 ? 'entry' : 'entries'} · italics kept ·
+              hanging indent
+            </p>
+
+            <PillButton
+              variant="light"
+              onClick={exportPdf}
+              disabled={!entries.length}
+              className="mt-6 w-full py-3.5"
             >
-              <span className="mt-0.5 w-6 shrink-0 text-center text-xs font-bold text-slate-300 dark:text-slate-600">
-                {i + 1}
+              <FileDown size={16} />
+              Export PDF
+            </PillButton>
+            <button
+              onClick={exportDocx}
+              disabled={!entries.length}
+              className="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-full ring-[1.5px] ring-inset ring-white/50 text-white text-sm font-medium py-3.5 enabled:hover:bg-white/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <FileText size={16} />
+              Export Word
+            </button>
+          </DarkCard>
+
+          <Card
+            as={Link}
+            to={`/${style}-citation-generator`}
+            className="flex items-center gap-3.5 p-5 rounded-3xl hover:bg-ink-25 dark:hover:bg-ink-800 transition-colors"
+          >
+            <span className="w-11 h-11 rounded-full bg-ink-50 dark:bg-ink-800 flex items-center justify-center shrink-0 text-ink dark:text-white">
+              <GraduationCap size={18} />
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-sm font-semibold text-ink dark:text-white">
+                Add more citations
               </span>
-              <span className="flex-1 min-w-0 text-sm leading-relaxed text-slate-700 dark:text-slate-300 break-words">
-                <Segments segments={entry.segments} />
+              <span className="mt-0.5 block text-xs text-ink-500 dark:text-ink-300">
+                Open the {styleLabel} Citation Generator
               </span>
-              <span className="flex shrink-0 flex-col items-center gap-1">
-                <span className="flex gap-1">
-                  <button
-                    aria-label="Move up"
-                    onClick={() => move(i, -1)}
-                    disabled={i === 0}
-                    className="w-7 h-7 rounded-md text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                  >
-                    <ArrowUp size={13} />
-                  </button>
-                  <button
-                    aria-label="Move down"
-                    onClick={() => move(i, 1)}
-                    disabled={i === entries.length - 1}
-                    className="w-7 h-7 rounded-md text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                  >
-                    <ArrowDown size={13} />
-                  </button>
-                </span>
-                <span className="flex gap-1">
-                  <button
-                    aria-label="Copy citation"
-                    onClick={async () => {
-                      await copyCitation(entry.segments)
-                      flashCopied(entry.id)
-                    }}
-                    className="w-7 h-7 rounded-md text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center justify-center transition-colors"
-                  >
-                    {copied === entry.id ? <Check size={13} /> : <Copy size={13} />}
-                  </button>
-                  <button
-                    aria-label="Delete citation"
-                    onClick={() => remove(entry.id)}
-                    className="w-7 h-7 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center justify-center transition-colors"
-                  >
-                    <Trash2 size={13} />
-                  </button>
-                </span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      )}
+            </span>
+            <ArrowRight size={16} className="shrink-0 text-ink dark:text-white" />
+          </Card>
+        </div>
+      </div>
     </section>
   )
 }

@@ -1,14 +1,27 @@
 import { useRef, useState } from 'react'
 import {
-  Info,
-  GripVertical,
-  Trash2,
+  X,
   Plus,
   FileImage,
   Download,
   Lock,
   AlertCircle,
+  UploadCloud,
+  ArrowUpDown,
+  ShieldCheck,
 } from 'lucide-react'
+import {
+  PageHeader,
+  PillTabs,
+  PDF_TABS,
+  Card,
+  DarkCard,
+  CardTitle,
+  Segmented,
+  StatList,
+  PillButton,
+  InfoCard,
+} from './ui'
 import {
   MAX_SIZE,
   formatBytes,
@@ -135,29 +148,24 @@ export default function ImageToPdf({
 
   const totalSize = files.reduce((sum, f) => sum + f.size, 0)
 
-  return (
-    <section className="max-w-5xl mx-auto px-6 py-10">
-      <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-        {heading}
-      </h1>
-      <p className="mt-2 text-slate-500 dark:text-slate-400">{intro}</p>
+  const empty = files.length === 0
 
-      {/* Privacy banner */}
-      <div className="mt-5 flex items-center gap-2.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 text-blue-700 dark:text-blue-300 text-sm rounded-xl px-4 py-3">
-        <Info size={15} className="shrink-0" />
-        Files never leave your device. All processing happens locally in your browser.
-      </div>
+  return (
+    <section className="px-4 sm:px-6 lg:px-0 pt-2 lg:pt-3">
+      <PageHeader title={heading} subtitle={intro} />
+
+      <PillTabs items={PDF_TABS} className="mt-5" />
 
       {error && (
-        <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-red-500">
+        <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-red-600 dark:text-red-400">
           <AlertCircle size={14} />
           {error}
         </p>
       )}
 
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        {/* Image list */}
-        <div className="lg:col-span-2 space-y-3">
+      <div className="mt-5 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
+        {/* Left: dropzone + image grid */}
+        <div className="space-y-3.5">
           <input
             ref={inputRef}
             type="file"
@@ -170,54 +178,6 @@ export default function ImageToPdf({
             }}
           />
 
-          {files.map((file, index) => (
-            <div
-              key={file.id}
-              draggable
-              onDragStart={() => setDragId(file.id)}
-              onDragEnd={() => setDragId(null)}
-              onDragOver={(e) => {
-                e.preventDefault()
-                reorder(file.id)
-              }}
-              className={`bg-white dark:bg-slate-900 rounded-xl border shadow-sm px-4 py-3.5 flex items-center gap-3 transition-opacity ${
-                dragId === file.id
-                  ? 'opacity-50 border-blue-400'
-                  : 'border-slate-200 dark:border-slate-800'
-              }`}
-            >
-              <GripVertical
-                size={16}
-                className="text-slate-300 dark:text-slate-600 cursor-grab shrink-0"
-              />
-              <span className="text-xs font-bold text-slate-400 dark:text-slate-500 w-5 text-center shrink-0">
-                {index + 1}
-              </span>
-              <div className="w-12 h-14 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md overflow-hidden flex items-center justify-center shrink-0">
-                {file.previewUrl ? (
-                  <img src={file.previewUrl} alt={file.name} className="w-full h-full object-cover" />
-                ) : (
-                  <FileImage size={18} className="text-slate-400 dark:text-slate-500" />
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
-                  {file.name}
-                </p>
-                <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
-                  {formatBytes(file.size)}
-                </p>
-              </div>
-              <button
-                aria-label={`Remove ${file.name}`}
-                onClick={() => removeFile(file.id)}
-                className="w-8 h-8 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center justify-center transition-colors shrink-0"
-              >
-                <Trash2 size={15} />
-              </button>
-            </div>
-          ))}
-
           {/* Add files dropzone */}
           <button
             onClick={() => inputRef.current?.click()}
@@ -227,90 +187,193 @@ export default function ImageToPdf({
             }}
             onDragLeave={() => setDragActive(false)}
             onDrop={onDropFiles}
-            className={`w-full border-2 border-dashed rounded-xl flex flex-col items-center transition-colors ${
-              files.length === 0 ? 'py-14' : 'py-8'
+            className={`w-full rounded-4xl border-[1.5px] border-dashed flex transition-colors ${
+              empty
+                ? 'flex-col items-center text-center px-6 py-14 sm:py-16'
+                : 'flex-col sm:flex-row items-center text-center sm:text-left gap-4 px-5 sm:px-6 py-5'
             } ${
               dragActive
-                ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400'
-                : 'border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50/30 dark:hover:bg-blue-950/20'
+                ? 'border-ink bg-white dark:border-white dark:bg-white/10'
+                : 'border-ink-400 bg-white/55 hover:bg-white/80 dark:border-ink-500 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]'
             }`}
           >
-            <span className="w-9 h-9 rounded-full border border-current flex items-center justify-center">
-              <Plus size={16} />
+            <span
+              className={`rounded-full bg-ink dark:bg-white flex items-center justify-center shrink-0 ${
+                empty ? 'w-[60px] h-[60px]' : 'w-11 h-11'
+              }`}
+            >
+              <UploadCloud size={empty ? 24 : 18} className="text-white dark:text-ink" />
             </span>
-            <span className="mt-2.5 text-sm font-semibold">
-              {files.length === 0 ? 'Drop your images here or click to browse' : 'Add more images'}
+            <span className={empty ? 'mt-4' : 'flex-1 min-w-0'}>
+              <span
+                className={`block font-medium text-ink dark:text-white ${
+                  empty ? 'text-[17px]' : 'text-[15px]'
+                }`}
+              >
+                {empty ? 'Drop your images here or click to browse' : 'Add more images'}
+              </span>
+              <span className="mt-1 block text-[13px] text-ink-400">
+                JPG, PNG, WEBP, HEIC up to 50MB each
+              </span>
             </span>
-            <span className="mt-0.5 text-xs opacity-70">JPG, PNG, WEBP, HEIC up to 50MB each</span>
+            <span
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white dark:bg-transparent ring-[1.5px] ring-inset ring-ink dark:ring-white/60 text-[13px] font-medium text-ink dark:text-white shrink-0 ${
+                empty ? 'mt-5' : ''
+              }`}
+            >
+              <Plus size={15} />
+              {empty ? 'Select images' : 'Add images'}
+            </span>
           </button>
+
+          {!empty && (
+            <Card className="p-5 sm:p-6">
+              <CardTitle
+                actions={
+                  <span className="inline-flex items-center gap-1.5 text-xs text-ink-700 dark:text-ink-300">
+                    <ArrowUpDown size={14} />
+                    Drag to set page order
+                  </span>
+                }
+              >
+                Images ({files.length})
+              </CardTitle>
+
+              <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                {files.map((file, index) => (
+                  <div
+                    key={file.id}
+                    draggable
+                    onDragStart={() => setDragId(file.id)}
+                    onDragEnd={() => setDragId(null)}
+                    onDragOver={(e) => {
+                      e.preventDefault()
+                      reorder(file.id)
+                    }}
+                    className={`min-w-0 cursor-grab transition-opacity ${
+                      dragId === file.id ? 'opacity-60' : ''
+                    }`}
+                  >
+                    <div
+                      className={`relative aspect-[4/5] rounded-2xl bg-ink-25 dark:bg-ink-800 p-2.5 flex items-center justify-center ${
+                        dragId === file.id
+                          ? 'ring-[1.5px] ring-ink dark:ring-white'
+                          : 'ring-1 ring-ink-100 dark:ring-white/5'
+                      }`}
+                    >
+                      {file.previewUrl ? (
+                        <img
+                          src={file.previewUrl}
+                          alt={file.name}
+                          draggable={false}
+                          className="max-w-full max-h-full object-contain rounded-lg"
+                        />
+                      ) : (
+                        <FileImage size={22} className="text-ink-300 dark:text-ink-500" />
+                      )}
+                      <span className="absolute top-2 left-2 min-w-[22px] h-[22px] px-1 rounded-full bg-ink dark:bg-white flex items-center justify-center text-[10px] font-semibold text-white dark:text-ink">
+                        {index + 1}
+                      </span>
+                      <button
+                        aria-label={`Remove ${file.name}`}
+                        onClick={() => removeFile(file.id)}
+                        className="absolute top-2 right-2 w-[22px] h-[22px] rounded-full bg-white dark:bg-ink shadow-card text-ink dark:text-white hover:bg-ink-50 dark:hover:bg-ink-700 flex items-center justify-center transition-colors"
+                      >
+                        <X size={12} strokeWidth={2.5} />
+                      </button>
+                    </div>
+                    <p className="mt-2 text-xs font-medium text-ink dark:text-white truncate">
+                      {file.name}
+                    </p>
+                    <p className="text-[11px] text-ink-400">{formatBytes(file.size)}</p>
+                  </div>
+                ))}
+
+                <button
+                  onClick={() => inputRef.current?.click()}
+                  className="aspect-[4/5] rounded-2xl border-[1.5px] border-dashed border-ink-300 dark:border-ink-600 flex flex-col items-center justify-center gap-2 text-xs font-medium text-ink dark:text-white hover:bg-ink-25 dark:hover:bg-white/[0.04] transition-colors"
+                >
+                  <span className="w-9 h-9 rounded-full bg-ink-50 dark:bg-ink-800 flex items-center justify-center">
+                    <Plus size={16} />
+                  </span>
+                  Add more
+                </button>
+              </div>
+            </Card>
+          )}
         </div>
 
-        {/* Right column */}
-        <div className="space-y-5">
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
-            <h2 className="font-bold text-slate-900 dark:text-white">PDF Options</h2>
+        {/* Right: options + privacy */}
+        <div className="space-y-5 lg:sticky lg:top-0">
+          <DarkCard className="p-6">
+            <CardTitle dark>PDF Options</CardTitle>
 
-            <p className="mt-4 text-xs font-semibold text-slate-700 dark:text-slate-300">Page size</p>
-            <div className="mt-2 grid grid-cols-2 gap-1 bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
-              <button
-                onClick={() => setPageSize('fit')}
-                className={`py-2 rounded-md text-xs font-semibold transition-colors ${
-                  pageSize === 'fit'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                Fit to image
-              </button>
-              <button
-                onClick={() => setPageSize('a4')}
-                className={`py-2 rounded-md text-xs font-semibold transition-colors ${
-                  pageSize === 'a4'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                A4 page
-              </button>
-            </div>
-            <p className="mt-2 text-[11px] text-slate-400 dark:text-slate-500">
+            <p className="mt-5 text-xs text-ink-300">Page size</p>
+            <Segmented
+              dark
+              className="mt-2"
+              value={pageSize}
+              onChange={setPageSize}
+              options={[
+                { value: 'fit', label: 'Fit to image' },
+                { value: 'a4', label: 'A4 page' },
+              ]}
+            />
+            <p className="mt-2.5 text-[11px] text-ink-400">
               {pageSize === 'fit'
                 ? 'Each page is sized to its image — no borders.'
                 : 'Each image is centered on a standard A4 page.'}
             </p>
 
-            <dl className="mt-4 space-y-2.5 text-sm border-t border-slate-100 dark:border-slate-800 pt-4">
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Images</dt>
-                <dd className="font-semibold text-slate-800 dark:text-slate-200">{files.length}</dd>
-              </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Total Size</dt>
-                <dd className="font-semibold text-slate-800 dark:text-slate-200">
-                  {files.length > 0 ? formatBytes(totalSize) : '—'}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Output Pages</dt>
-                <dd className="font-semibold text-blue-600 dark:text-blue-400">
-                  {files.length > 0 ? files.length : '—'}
-                </dd>
-              </div>
-            </dl>
+            {/* Page size illustration */}
+            <div
+              aria-hidden="true"
+              className="mt-4 h-[88px] rounded-[18px] bg-white/[0.08] flex items-center justify-center gap-3"
+            >
+              {pageSize === 'fit' ? (
+                <>
+                  <span className="w-9 h-12 rounded-[4px] bg-ink-300" />
+                  <span className="w-[60px] h-10 rounded-[4px] bg-ink-300" />
+                </>
+              ) : (
+                <>
+                  <span className="w-11 h-[60px] rounded-[5px] bg-white p-1.5 flex">
+                    <span className="flex-1 rounded-[2px] bg-ink-300" />
+                  </span>
+                  <span className="w-[60px] h-11 rounded-[5px] bg-white p-1.5 flex">
+                    <span className="flex-1 rounded-[2px] bg-ink-300" />
+                  </span>
+                </>
+              )}
+            </div>
 
-            <button
+            <StatList
+              className="mt-3"
+              items={[
+                { label: 'Images', value: files.length },
+                { label: 'Output Pages', value: files.length > 0 ? files.length : '—' },
+                { label: 'Total Size', value: files.length > 0 ? formatBytes(totalSize) : '—' },
+              ]}
+            />
+
+            <PillButton
+              variant="light"
               onClick={build}
               disabled={files.length === 0 || building}
-              className="mt-5 w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="mt-6 w-full py-3.5"
             >
-              <Download size={15} />
+              <Download size={16} />
               {building ? 'Building...' : 'Create PDF & Download'}
-            </button>
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-slate-400 dark:text-slate-500">
-              <Lock size={10} />
+            </PillButton>
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-ink-400">
+              <Lock size={11} />
               {files.length === 0 ? 'Add images to get started' : 'No upload — 100% local'}
             </p>
-          </div>
+          </DarkCard>
+
+          <InfoCard icon={ShieldCheck} title="Works with HEIC">
+            iPhone photos convert too — everything is processed on this device.
+          </InfoCard>
         </div>
       </div>
     </section>

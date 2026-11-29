@@ -33,12 +33,12 @@ export default function Dropdown({ options, value, onChange, ariaLabel, classNam
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-colors"
+        className="w-full flex items-center justify-between gap-2 rounded-full bg-white dark:bg-ink-800 shadow-card dark:ring-1 dark:ring-white/10 pl-5 pr-4 py-3 text-sm font-medium text-ink dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/30 dark:focus-visible:ring-white/40 transition-colors"
       >
         {current?.label}
         <ChevronDown
           size={15}
-          className={`text-slate-400 transition-transform duration-200 ${
+          className={`text-ink-500 dark:text-ink-300 transition-transform duration-200 ${
             open ? 'rotate-180' : ''
           }`}
         />
@@ -46,7 +46,7 @@ export default function Dropdown({ options, value, onChange, ariaLabel, classNam
 
       <div
         role="listbox"
-        className={`absolute z-30 mt-1.5 w-full origin-top rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl shadow-slate-300/40 dark:shadow-black/50 p-1 transition-all duration-200 ease-out ${
+        className={`absolute z-30 mt-2 w-full origin-top rounded-3xl bg-white dark:bg-ink-800 shadow-glass dark:shadow-black/50 ring-1 ring-ink-100 dark:ring-white/10 p-1.5 transition-all duration-200 ease-out ${
           open
             ? 'opacity-100 scale-100 translate-y-0'
             : 'opacity-0 scale-95 -translate-y-1 pointer-events-none'
@@ -62,10 +62,10 @@ export default function Dropdown({ options, value, onChange, ariaLabel, classNam
               setOpen(false)
               if (v !== value) onChange(v)
             }}
-            className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm text-left transition-colors ${
+            className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full text-sm text-left transition-colors ${
               v === value
-                ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-semibold'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                ? 'bg-ink text-white dark:bg-white dark:text-ink font-semibold'
+                : 'text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-ink-700'
             }`}
           >
             {label}

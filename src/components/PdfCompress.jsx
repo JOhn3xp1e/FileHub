@@ -1,16 +1,38 @@
 import { useRef, useState } from 'react'
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import {
-  Info,
-  FileText,
-  Trash2,
+  X,
   Lock,
   Plus,
   AlertCircle,
   FileDown,
   Download,
   CheckCircle2,
+  UploadCloud,
+  Check,
+  Gem,
+  Layers,
+  Minimize2,
+  Info,
+  ShieldCheck,
 } from 'lucide-react'
+import {
+  PageHeader,
+  PillTabs,
+  PDF_TABS,
+  Card,
+  DarkCard,
+  CardTitle,
+  StatList,
+  PillButton,
+  InfoCard,
+} from './ui'
+
+// Icon per compression level (presentation only).
+const LEVEL_ICONS = { lossless: Gem, balanced: Layers, strong: Minimize2 }
+// Savings ring geometry
+const RING_R = 64
+const RING_C = 2 * Math.PI * RING_R
 import { MAX_SIZE, formatBytes, baseName, downloadBlob, canvasToBlob } from '../lib/imageUtils'
 
 const LEVELS = [
@@ -161,30 +183,24 @@ export default function PdfCompress() {
   const grewLarger = result && result.size >= entry?.size
 
   return (
-    <section className="max-w-5xl mx-auto px-6 py-10">
-      <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-        Compress PDF
-      </h1>
-      <p className="mt-2 text-slate-500 dark:text-slate-400">
-        Reduce your PDF file size for email, uploads and storage — without leaving your browser.
-      </p>
+    <section className="px-4 sm:px-6 lg:px-0 pt-2 lg:pt-3">
+      <PageHeader
+        title="Compress PDF"
+        subtitle="Make PDFs smaller for email and uploads — choose how much to squeeze."
+      />
 
-      {/* Privacy banner */}
-      <div className="mt-5 flex items-center gap-2.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 text-blue-700 dark:text-blue-300 text-sm rounded-xl px-4 py-3">
-        <Info size={15} className="shrink-0" />
-        Files never leave your device. All processing happens locally in your browser.
-      </div>
+      <PillTabs items={PDF_TABS} className="mt-5" />
 
       {error && (
-        <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-red-500">
+        <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-red-600 dark:text-red-400">
           <AlertCircle size={14} />
           {error}
         </p>
       )}
 
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        {/* Left column */}
-        <div className="lg:col-span-2 space-y-5">
+      <div className="mt-5 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
+        {/* Left: file + compression level */}
+        <div className="space-y-3.5">
           <input
             ref={inputRef}
             type="file"
@@ -209,138 +225,210 @@ export default function PdfCompress() {
                 setDragActive(false)
                 addFile(e.dataTransfer.files)
               }}
-              className={`w-full border-2 border-dashed rounded-xl py-14 flex flex-col items-center transition-colors ${
+              className={`w-full rounded-4xl border-[1.5px] border-dashed flex flex-col items-center text-center px-6 py-12 sm:py-14 transition-colors ${
                 dragActive
-                  ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400'
-                  : 'border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50/30 dark:hover:bg-blue-950/20'
+                  ? 'border-ink bg-white dark:border-white dark:bg-white/10'
+                  : 'border-ink-400 bg-white/55 hover:bg-white/80 dark:border-ink-500 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]'
               }`}
             >
-              <span className="w-9 h-9 rounded-full border border-current flex items-center justify-center">
-                <Plus size={16} />
+              <span className="w-[60px] h-[60px] rounded-full bg-ink dark:bg-white flex items-center justify-center">
+                <UploadCloud size={24} className="text-white dark:text-ink" />
               </span>
-              <span className="mt-2.5 text-sm font-semibold">
+              <span className="mt-4 text-[17px] font-medium text-ink dark:text-white">
                 Drop your PDF here or click to browse
               </span>
-              <span className="mt-0.5 text-xs opacity-70">One PDF up to 50MB</span>
+              <span className="mt-1 text-[13px] text-ink-400">One PDF up to 50MB</span>
+              <span className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white dark:bg-transparent ring-[1.5px] ring-inset ring-ink dark:ring-white/60 text-[13px] font-medium text-ink dark:text-white">
+                <Plus size={15} />
+                Select file
+              </span>
             </button>
           )}
 
           {entry && (
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm px-4 py-3.5 flex items-center gap-3">
-              <div className="w-12 h-14 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md flex items-center justify-center shrink-0">
-                <FileText size={18} className="text-slate-400 dark:text-slate-500" />
-              </div>
+            <Card className="rounded-3xl pl-3.5 pr-4 py-3 flex items-center gap-3.5">
+              <span className="w-10 h-12 rounded-[10px] bg-ink dark:bg-white flex items-center justify-center shrink-0 text-[10px] font-bold text-white dark:text-ink">
+                PDF
+              </span>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
+                <p className="text-sm font-medium text-ink dark:text-white truncate">
                   {entry.name}
                 </p>
-                <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
-                  {formatBytes(entry.size)} &bull;{' '}
+                <p className="text-xs text-ink-400 mt-0.5">
                   {entry.status === 'loading' && 'Reading...'}
                   {entry.status === 'ready' &&
-                    `${entry.pages} Page${entry.pages === 1 ? '' : 's'}`}
+                    `${entry.pages} page${entry.pages === 1 ? '' : 's'}`}
                   {entry.status === 'error' && (
-                    <span className="text-red-500">{entry.errorMsg}</span>
+                    <span className="text-red-600 dark:text-red-400">{entry.errorMsg}</span>
                   )}
+                  {' '}&middot; {formatBytes(entry.size)}
                 </p>
               </div>
               <button
                 aria-label="Remove file"
                 onClick={removeFile}
-                className="w-8 h-8 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center justify-center transition-colors shrink-0"
+                className="w-8 h-8 -mr-1 rounded-full text-ink-500 hover:text-ink hover:bg-ink-50 dark:hover:text-white dark:hover:bg-white/10 flex items-center justify-center transition-colors shrink-0"
               >
-                <Trash2 size={15} />
+                <X size={16} />
               </button>
-            </div>
+            </Card>
           )}
 
           {/* Compression level */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-              Compression Level
-            </h2>
-            <div className="mt-4 space-y-2.5">
-              {LEVELS.map(({ id, label, hint }) => (
-                <button
-                  key={id}
-                  onClick={() => pickLevel(id)}
-                  className={`w-full text-left rounded-xl border-2 px-4 py-3 transition-colors ${
-                    level === id
-                      ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/40'
-                      : 'border-slate-200 dark:border-slate-700 hover:border-blue-300'
-                  }`}
-                >
-                  <span
-                    className={`text-sm font-semibold ${
-                      level === id
-                        ? 'text-blue-700 dark:text-blue-300'
-                        : 'text-slate-800 dark:text-slate-200'
+          <Card className="p-5 sm:p-6">
+            <CardTitle actions={<span className="text-xs text-ink-400">Pick one</span>}>
+              Compression level
+            </CardTitle>
+            <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {LEVELS.map(({ id, label, hint }) => {
+                const active = level === id
+                const Icon = LEVEL_ICONS[id]
+                return (
+                  <button
+                    key={id}
+                    onClick={() => pickLevel(id)}
+                    aria-pressed={active}
+                    className={`text-left rounded-3xl p-4 transition-colors ${
+                      active
+                        ? 'bg-ink text-white dark:bg-white dark:text-ink'
+                        : 'bg-ink-25 text-ink ring-1 ring-inset ring-ink-100 hover:bg-ink-50 dark:bg-ink-800 dark:text-white dark:ring-white/5 dark:hover:bg-ink-700'
                     }`}
                   >
-                    {label}
-                  </span>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{hint}</p>
-                </button>
-              ))}
+                    <span className="flex items-center justify-between">
+                      <span
+                        className={`w-9 h-9 rounded-full flex items-center justify-center ${
+                          active
+                            ? 'bg-white/15 dark:bg-ink-100'
+                            : 'bg-white dark:bg-ink'
+                        }`}
+                      >
+                        <Icon size={16} />
+                      </span>
+                      {active ? (
+                        <span className="w-5 h-5 rounded-full bg-white dark:bg-ink flex items-center justify-center">
+                          <Check size={12} strokeWidth={3} className="text-ink dark:text-white" />
+                        </span>
+                      ) : (
+                        <span className="w-5 h-5 rounded-full ring-[1.5px] ring-inset ring-ink-300 dark:ring-ink-500" />
+                      )}
+                    </span>
+                    <span className="mt-4 block text-sm font-semibold">{label}</span>
+                    <span
+                      className={`mt-1.5 block text-[11px] leading-relaxed ${
+                        active ? 'text-ink-300 dark:text-ink-500' : 'text-ink-500 dark:text-ink-300'
+                      }`}
+                    >
+                      {hint}
+                    </span>
+                  </button>
+                )
+              })}
             </div>
             {level !== 'lossless' && (
-              <p className="mt-3 flex items-start gap-1.5 text-[11px] text-amber-600 dark:text-amber-400">
-                <AlertCircle size={12} className="mt-0.5 shrink-0" />
+              <p className="mt-4 flex items-start gap-2 rounded-2xl bg-ink-25 dark:bg-ink-800 px-4 py-3 text-[11px] text-ink-500 dark:text-ink-300">
+                <Info size={13} className="mt-px shrink-0 text-ink dark:text-white" />
                 Balanced and Strong re-encode pages as images, so text will no longer be
                 selectable or searchable in the compressed file.
               </p>
             )}
-          </div>
+          </Card>
+
+          {/* Size comparison (only once a result exists) */}
+          {result && entry && (
+            <Card className="p-5 sm:p-6">
+              <CardTitle>Size comparison</CardTitle>
+              <div className="mt-5 space-y-4">
+                <div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-ink-500 dark:text-ink-300">Original</span>
+                    <span className="font-semibold text-ink dark:text-white">
+                      {formatBytes(entry.size)}
+                    </span>
+                  </div>
+                  <div className="mt-2 h-2.5 rounded-full bg-ink-100 dark:bg-ink-800 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-ink-300 dark:bg-ink-500"
+                      style={{ width: `${Math.min(100, (entry.size / Math.max(entry.size, result.size)) * 100)}%` }}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-ink-500 dark:text-ink-300">Compressed</span>
+                    <span className="font-semibold text-ink dark:text-white">
+                      {formatBytes(result.size)}
+                    </span>
+                  </div>
+                  <div className="mt-2 h-2.5 rounded-full bg-ink-100 dark:bg-ink-800 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-ink dark:bg-white"
+                      style={{ width: `${Math.min(100, (result.size / Math.max(entry.size, result.size)) * 100)}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </Card>
+          )}
         </div>
 
-        {/* Right column */}
-        <div className="space-y-5">
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
-            <h2 className="font-bold text-slate-900 dark:text-white">Result</h2>
+        {/* Right: result + privacy */}
+        <div className="space-y-5 lg:sticky lg:top-0">
+          <DarkCard className="p-6">
+            <CardTitle dark>Result</CardTitle>
 
-            <dl className="mt-4 space-y-2.5 text-sm">
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Original</dt>
-                <dd className="font-semibold text-slate-800 dark:text-slate-200">
-                  {entry ? formatBytes(entry.size) : '—'}
-                </dd>
+            {/* Savings ring */}
+            <div className="mt-5 flex justify-center">
+              <div className="relative w-[156px] h-[156px]">
+                <svg viewBox="0 0 156 156" className="w-full h-full -rotate-90">
+                  <circle cx="78" cy="78" r={RING_R} fill="none" strokeWidth="10" className="stroke-white/10" />
+                  <circle
+                    cx="78"
+                    cy="78"
+                    r={RING_R}
+                    fill="none"
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                    className="stroke-white transition-all duration-500"
+                    strokeDasharray={RING_C}
+                    strokeDashoffset={
+                      RING_C * (1 - (result ? Math.max(0, Math.min(100, savings)) : 0) / 100)
+                    }
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-[32px] font-semibold tracking-[-0.03em] leading-none">
+                    {result ? `${Math.max(0, savings)}%` : '—'}
+                  </span>
+                  <span className="mt-1.5 text-[11px] text-ink-300">Savings</span>
+                </div>
               </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Compressed</dt>
-                <dd className="font-semibold text-blue-600 dark:text-blue-400">
-                  {result ? formatBytes(result.size) : '—'}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Savings</dt>
-                <dd
-                  className={`font-semibold ${
-                    result && savings > 0
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-slate-800 dark:text-slate-200'
-                  }`}
-                >
-                  {result ? `${savings}%` : '—'}
-                </dd>
-              </div>
-            </dl>
+            </div>
+
+            <StatList
+              className="mt-4"
+              items={[
+                { label: 'Original', value: entry ? formatBytes(entry.size) : '—' },
+                { label: 'Compressed', value: result ? formatBytes(result.size) : '—' },
+                { label: 'Savings', value: result ? (savings > 0 ? `${savings}%` : 'None') : '—' },
+              ]}
+            />
 
             {compressing && progress && (
               <div className="mt-4">
-                <div className="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-blue-500 rounded-full transition-all duration-300"
+                    className="h-full bg-white rounded-full transition-all duration-300"
                     style={{ width: `${Math.round((progress.page / progress.total) * 100)}%` }}
                   />
                 </div>
-                <p className="mt-2 text-center text-[11px] text-slate-400 dark:text-slate-500">
+                <p className="mt-2 text-center text-[11px] text-ink-300">
                   Compressing page {progress.page} of {progress.total}...
                 </p>
               </div>
             )}
 
             {grewLarger && (
-              <p className="mt-4 flex items-start gap-1.5 text-[11px] text-amber-600 dark:text-amber-400">
+              <p className="mt-4 flex items-start gap-1.5 rounded-2xl bg-white/[0.08] px-3.5 py-3 text-[11px] text-ink-200">
                 <AlertCircle size={12} className="mt-0.5 shrink-0" />
                 This PDF is already well optimized — the result isn't smaller.
                 {result.level === 'lossless' && ' Try the Balanced or Strong level.'}
@@ -348,35 +436,37 @@ export default function PdfCompress() {
             )}
 
             {result && !grewLarger && (
-              <p className="mt-4 flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400">
+              <p className="mt-4 flex items-center gap-1.5 text-[11px] text-ink-200">
                 <CheckCircle2 size={12} className="shrink-0" />
                 Saved {formatBytes(entry.size - result.size)} — ready to download.
               </p>
             )}
 
             {result ? (
-              <button
-                onClick={download}
-                className="mt-5 w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors"
-              >
-                <Download size={15} />
+              <PillButton variant="light" onClick={download} className="mt-6 w-full py-3.5">
+                <Download size={16} />
                 Download Compressed PDF
-              </button>
+              </PillButton>
             ) : (
-              <button
+              <PillButton
+                variant="light"
                 onClick={compress}
                 disabled={entry?.status !== 'ready' || compressing}
-                className="mt-5 w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="mt-6 w-full py-3.5"
               >
-                <FileDown size={15} />
+                <FileDown size={16} />
                 {compressing ? 'Compressing...' : 'Compress PDF'}
-              </button>
+              </PillButton>
             )}
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-slate-400 dark:text-slate-500">
-              <Lock size={10} />
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-ink-400">
+              <Lock size={11} />
               {!entry ? 'Add a PDF to get started' : 'No upload — 100% local compression'}
             </p>
-          </div>
+          </DarkCard>
+
+          <InfoCard icon={ShieldCheck} title="One PDF up to 50MB">
+            Compression runs on this device — your document is never uploaded.
+          </InfoCard>
         </div>
       </div>
     </section>

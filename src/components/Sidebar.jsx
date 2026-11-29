@@ -1,129 +1,143 @@
 import { useEffect } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink, Link, useLocation } from 'react-router-dom'
 import {
   Files,
-  Image,
-  Clapperboard,
-  Music2,
-  Minimize2,
+  LayoutDashboard,
   Layers,
-  Scissors,
-  FileDown,
-  FileImage,
-  Type,
+  Minimize2,
   QrCode,
-  ScanLine,
-  GraduationCap,
-  BookMarked,
+  PlusCircle,
   Headphones,
   X,
 } from 'lucide-react'
-import { IMAGE_CONVERTERS } from './ImageConverterPage'
-import { MEDIA_CONVERTERS } from './MediaConverterPage'
+import { TOOL_GROUPS, findGroup, itemOwnsRoute } from './toolCatalog'
 
-const groups = [
-  {
-    label: 'Image Tools',
-    items: [
-      {
-        id: 'jpg-to-png',
-        label: 'Image Converter',
-        icon: Image,
-        // one sidebar entry covers every conversion direction
-        match: IMAGE_CONVERTERS.map((c) => c.id),
-      },
-      { id: 'image-compressor', label: 'Image Compressor', icon: Minimize2 },
-    ],
-  },
-  {
-    label: 'Media Tools',
-    items: [
-      {
-        id: 'mp4-to-mp3',
-        label: 'Media Converter',
-        icon: Clapperboard,
-        // one sidebar entry covers every media conversion route
-        match: MEDIA_CONVERTERS.map((c) => c.id),
-      },
-      { id: 'audio-cutter', label: 'Audio Cutter', icon: Music2 },
-    ],
-  },
-  {
-    label: 'PDF Tools',
-    items: [
-      { id: 'pdf-merge', label: 'PDF Merge', icon: Layers },
-      { id: 'pdf-split', label: 'PDF Split', icon: Scissors },
-      { id: 'pdf-compress', label: 'PDF Compress', icon: FileDown },
-      // one entry each covers both the JPG and PNG variants
-      { id: 'jpg-to-pdf', label: 'Image to PDF', icon: FileImage, match: ['jpg-to-pdf', 'png-to-pdf'] },
-      { id: 'pdf-to-jpg', label: 'PDF to Image', icon: Image, match: ['pdf-to-jpg', 'pdf-to-png'] },
-    ],
-  },
-  {
-    label: 'Student Tools',
-    items: [
-      {
-        id: 'apa-citation-generator',
-        label: 'Citation Generator',
-        icon: GraduationCap,
-        // one sidebar entry covers all four style routes
-        match: ['citation-generator'],
-      },
-      { id: 'bibliography-manager', label: 'Bibliography Manager', icon: BookMarked },
-    ],
-  },
-  {
-    label: 'Utilities',
-    items: [
-      { id: 'word-counter', label: 'Word Counter', icon: Type },
-      { id: 'qr-generator', label: 'QR Generator', icon: QrCode },
-      { id: 'barcode-generator', label: 'Barcode Generator', icon: ScanLine },
-    ],
-  },
+const rowBase =
+  'w-full flex items-center gap-3 px-3.5 py-2 rounded-[14px] text-sm font-medium transition-colors'
+const rowActive = 'bg-ink text-white dark:bg-white dark:text-ink'
+const rowIdle =
+  'text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-white/5 hover:text-ink dark:hover:text-white'
+
+const QUICK_TOOLS = [
+  { to: '/pdf-merge', label: 'PDF Merge', icon: Layers },
+  { to: '/image-compressor', label: 'Compress', icon: Minimize2 },
+  { to: '/qr-generator', label: 'QR Generator', icon: QrCode },
 ]
+
+function SectionLabel({ children }) {
+  return (
+    <p className="px-6 mt-5 mb-1 text-[11px] font-semibold tracking-[0.06em] text-ink-400 uppercase">
+      {children}
+    </p>
+  )
+}
 
 function SidebarContent({ onNavigate }) {
   const { pathname } = useLocation()
+  const routeId = pathname.replace(/^\/+/, '')
+  const activeGroup = findGroup(routeId)
+
   return (
     <>
       {/* Brand */}
-      <div className="px-6 pt-6 pb-1 flex items-center gap-2.5">
-        <div className="w-[34px] h-[34px] bg-ink dark:bg-white rounded-[10px] flex items-center justify-center">
+      <Link to="/" onClick={onNavigate} className="px-6 pt-7 pb-2 flex items-center gap-2.5">
+        <span className="w-[34px] h-[34px] bg-ink dark:bg-white rounded-[10px] flex items-center justify-center">
           <Files size={18} className="text-white dark:text-ink" />
-        </div>
-        <p className="text-ink dark:text-white font-bold text-[21px] tracking-[-0.03em]">
+        </span>
+        <span className="text-ink dark:text-white font-bold text-[21px] tracking-[-0.03em]">
           FileHub
-        </p>
-      </div>
+        </span>
+      </Link>
 
-      {/* Navigation */}
-      {groups.map(({ label, items }) => (
-        <div key={label}>
-          <p className="px-6 mt-5 mb-1.5 text-[11px] font-semibold tracking-[0.06em] text-ink-400 uppercase">
+      {/* Main navigation: Dashboard + one row per tool family */}
+      <nav className="px-4 mt-5 space-y-1">
+        <NavLink
+          to="/"
+          end
+          onClick={onNavigate}
+          className={({ isActive }) => `${rowBase} ${isActive ? rowActive : rowIdle}`}
+        >
+          <LayoutDashboard size={18} />
+          Dashboard
+        </NavLink>
+
+        {TOOL_GROUPS.map((group) => {
+          const open = activeGroup?.id === group.id
+          const GroupIcon = group.icon
+          return (
+            <div key={group.id}>
+              <Link
+                to={`/${group.items[0].id}`}
+                onClick={onNavigate}
+                aria-expanded={open}
+                className={`${rowBase} ${open ? rowActive : rowIdle}`}
+              >
+                <GroupIcon size={18} />
+                {group.label}
+              </Link>
+
+              {/* The open family lists its tools underneath */}
+              {open && (
+                <div className="mt-1 mb-1.5 ml-[26px] pl-3 border-l border-ink-100 dark:border-white/10 space-y-0.5">
+                  {group.items.map((item) => {
+                    const active = itemOwnsRoute(item, routeId)
+                    return (
+                      <Link
+                        key={item.id}
+                        to={`/${item.id}`}
+                        onClick={onNavigate}
+                        aria-current={active ? 'page' : undefined}
+                        className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-[10px] text-[13px] transition-colors ${
+                          active
+                            ? 'text-ink dark:text-white font-semibold bg-ink-50 dark:bg-white/10'
+                            : 'text-ink-500 dark:text-ink-300 font-medium hover:text-ink dark:hover:text-white'
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            active ? 'bg-ink dark:bg-white' : 'bg-ink-200 dark:bg-ink-600'
+                          }`}
+                        />
+                        {item.label}
+                      </Link>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </nav>
+
+      <SectionLabel>Quick tools</SectionLabel>
+      <nav className="px-4 space-y-1">
+        {QUICK_TOOLS.map(({ to, label, icon: Icon }) => (
+          <Link key={to} to={to} onClick={onNavigate} className={`${rowBase} ${rowIdle}`}>
+            <Icon size={18} />
+            {label}
+          </Link>
+        ))}
+        <Link to="/#all-tools" onClick={onNavigate} className={`${rowBase} ${rowIdle}`}>
+          <PlusCircle size={18} />
+          Browse all tools
+        </Link>
+      </nav>
+
+      <SectionLabel>Privacy</SectionLabel>
+      <div className="px-4 space-y-0.5">
+        {[
+          ['100% on-device', 'bg-ink dark:bg-white'],
+          ['No uploads, no sign-up', 'bg-ink-300 dark:bg-ink-500'],
+        ].map(([label, dot]) => (
+          <p
+            key={label}
+            className="flex items-center gap-3 px-4 py-1.5 text-[13px] font-medium text-ink-700 dark:text-ink-200"
+          >
+            <span className={`w-2.5 h-2.5 rounded-full ${dot}`} />
             {label}
           </p>
-          <nav className="px-4 space-y-1">
-            {items.map(({ id, label: itemLabel, icon: Icon, match }) => (
-              <NavLink
-                key={id}
-                to={`/${id}`}
-                onClick={onNavigate}
-                className={({ isActive }) => {
-                  const active = match ? match.some((m) => pathname.includes(m)) : isActive
-                  return `w-full flex items-center gap-3 px-3.5 py-2 rounded-[14px] text-sm font-medium transition-colors ${
-                    active
-                      ? 'bg-ink text-white dark:bg-white dark:text-ink'
-                      : 'text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-white/5 hover:text-ink dark:hover:text-white'
-                  }`
-                }}
-              >
-                <Icon size={18} />
-                {itemLabel}
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-      ))}
+        ))}
+      </div>
 
       <div className="flex-1 min-h-6" />
 
@@ -131,7 +145,7 @@ function SidebarContent({ onNavigate }) {
       <div className="px-4 pb-5 pt-2">
         <a
           href="mailto:johnexpie14@gmail.com"
-          className="flex items-center gap-3 px-3.5 py-2 rounded-[14px] text-sm font-medium text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-white/5 hover:text-ink dark:hover:text-white transition-colors"
+          className={`${rowBase} ${rowIdle}`}
         >
           <Headphones size={18} />
           Support

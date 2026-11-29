@@ -19,6 +19,8 @@ import ImageToPdf from './components/ImageToPdf'
 import PdfToImage from './components/PdfToImage'
 import RemoveBackground from './components/RemoveBackground'
 import BibliographyManager from './components/BibliographyManager'
+import Dashboard from './components/Dashboard'
+import { recordVisit } from './lib/activity'
 
 const jpgToPng = {
   title: 'JPG to PNG Converter',
@@ -468,8 +470,22 @@ function ToolPage({ tool }) {
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', tool.description)
+    recordVisit(tool.id)
   }, [tool])
   return tool.element
+}
+
+function DashboardPage() {
+  useEffect(() => {
+    document.title = 'FileHub — Free File Converter, PDF & Student Tools'
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute(
+        'content',
+        'Convert, compress and organize images, PDFs, video and audio right in your browser. Free, no uploads, no sign-up.'
+      )
+  }, [])
+  return <Dashboard />
 }
 
 function App() {
@@ -494,7 +510,7 @@ function App() {
           {/* Negative margin + padding gives card shadows room inside the scroller */}
           <main ref={mainRef} className="flex-1 overflow-y-auto lg:-mx-5 lg:px-5">
             <Routes>
-              <Route path="/" element={<Navigate to="/pdf-merge" replace />} />
+              <Route path="/" element={<DashboardPage />} />
               {tools.map((tool) => (
                 // key forces a remount when switching between routes that share
                 // a component type, so one tool's files never leak into another
@@ -504,7 +520,7 @@ function App() {
                   element={<ToolPage key={tool.id} tool={tool} />}
                 />
               ))}
-              <Route path="*" element={<Navigate to="/pdf-merge" replace />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             <Footer />
           </main>
