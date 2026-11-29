@@ -12,10 +12,12 @@ import {
   AlertCircle,
   FileAudio,
   Loader2,
+  Cpu,
 } from 'lucide-react'
 import { formatBytes, baseName, fileExt, downloadBlob } from '../lib/imageUtils'
 import { getFFmpeg, fetchFile } from '../lib/ffmpeg'
 import Dropdown from './Dropdown'
+import { PageHeader, Card, DarkCard, StatList, PillButton } from './ui'
 
 // One sidebar entry covers all of these; each stays its own route for SEO.
 // Keep in sync with the media entries in App.jsx.
@@ -195,43 +197,45 @@ export default function MediaConverterPage({
   ]
 
   return (
-    <>
-      <section className="pt-12 pb-8 px-6 text-center">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-          {title}
-        </h1>
-        <p className="mt-3 max-w-xl mx-auto text-slate-500 dark:text-slate-400">
-          {description}
+    <section className="px-4 sm:px-6 lg:px-0 pt-2 lg:pt-3">
+      <PageHeader title={title} subtitle={description} />
+
+      {/* Tool switcher — dropdown on phones, pill tabs from sm up */}
+      <Dropdown
+        className="mt-5 sm:hidden w-full"
+        ariaLabel="Choose media tool"
+        options={MEDIA_CONVERTERS.map(({ id, label }) => ({ value: id, label }))}
+        value={pathname.slice(1)}
+        onChange={(id) => navigate(`/${id}`)}
+      />
+      <nav className="mt-5 hidden sm:flex flex-wrap gap-2.5">
+        {MEDIA_CONVERTERS.map(({ id, label }) => (
+          <NavLink
+            key={id}
+            to={`/${id}`}
+            className={({ isActive }) =>
+              `px-[18px] py-2.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors ${
+                isActive
+                  ? 'bg-ink text-white dark:bg-white dark:text-ink'
+                  : 'bg-white text-ink-700 hover:bg-ink-50 dark:bg-ink-800 dark:text-ink-200 dark:hover:bg-ink-700'
+              }`
+            }
+          >
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+
+      {error && (
+        <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-red-600 dark:text-red-400">
+          <AlertCircle size={14} className="shrink-0" />
+          {error}
         </p>
+      )}
 
-        {/* Tool switcher — dropdown on phones, pill tabs from sm up */}
-        <Dropdown
-          className="mt-5 sm:hidden w-full max-w-xs mx-auto"
-          ariaLabel="Choose media tool"
-          options={MEDIA_CONVERTERS.map(({ id, label }) => ({ value: id, label }))}
-          value={pathname.slice(1)}
-          onChange={(id) => navigate(`/${id}`)}
-        />
-        <div className="mt-5 hidden sm:inline-flex flex-wrap justify-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-1">
-          {MEDIA_CONVERTERS.map(({ id, label }) => (
-            <NavLink
-              key={id}
-              to={`/${id}`}
-              className={({ isActive }) =>
-                `px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
-                  isActive
-                    ? 'bg-blue-600 text-white'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`
-              }
-            >
-              {label}
-            </NavLink>
-          ))}
-        </div>
-
-        {/* Dropzone */}
-        <div className="mt-8 max-w-3xl mx-auto bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200 dark:border-slate-800">
+      <div className="mt-5 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
+        {/* Left: dropzone */}
+        <div>
           <div
             onClick={() => inputRef.current?.click()}
             onDragOver={(e) => {
@@ -240,10 +244,10 @@ export default function MediaConverterPage({
             }}
             onDragLeave={() => setDragActive(false)}
             onDrop={onDrop}
-            className={`border-2 border-dashed rounded-xl py-12 px-6 flex flex-col items-center cursor-pointer transition-colors group ${
+            className={`w-full rounded-4xl border-[1.5px] border-dashed px-6 py-12 sm:py-14 flex flex-col sm:flex-row items-center justify-center gap-5 text-center sm:text-left cursor-pointer transition-colors ${
               dragActive
-                ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/40'
-                : 'border-slate-200 dark:border-slate-700 hover:border-blue-400 hover:bg-blue-50/30 dark:hover:bg-blue-950/20'
+                ? 'border-ink bg-white dark:border-white dark:bg-white/10'
+                : 'border-ink-400 bg-white/55 hover:bg-white/80 dark:border-ink-500 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]'
             }`}
           >
             <input
@@ -257,157 +261,184 @@ export default function MediaConverterPage({
                 e.target.value = ''
               }}
             />
-            <div className="w-16 h-16 rounded-full bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center group-hover:bg-blue-100 dark:group-hover:bg-blue-900/60 transition-colors">
-              <UploadCloud size={28} className="text-blue-500" />
+            <span className="w-[60px] h-[60px] rounded-full bg-ink dark:bg-white flex items-center justify-center shrink-0">
+              <UploadCloud size={24} className="text-white dark:text-ink" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[17px] font-medium text-ink dark:text-white">{dropTitle}</p>
+              <p className="mt-1 text-[13px] text-ink-400">{dropHint}</p>
             </div>
-            <p className="mt-5 font-semibold text-slate-800 dark:text-slate-200">{dropTitle}</p>
-            <p className="mt-1.5 text-sm text-slate-400 dark:text-slate-500">{dropHint}</p>
           </div>
+
+          {notice && (
+            <p className="mt-3 px-1 text-xs text-ink-500 dark:text-ink-300">{notice}</p>
+          )}
         </div>
 
-        {notice && (
-          <p className="mt-4 max-w-xl mx-auto text-xs text-slate-400 dark:text-slate-500">
-            {notice}
-          </p>
-        )}
+        {/* Right: engine + summary */}
+        <DarkCard className="p-6 lg:sticky lg:top-0">
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+              <Cpu size={17} />
+            </span>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium">FFmpeg engine</p>
+              <p className="mt-0.5 text-[11px] text-ink-300">WebAssembly &middot; runs in your browser</p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium">
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  engineState === 'ready' ? 'bg-white' : 'bg-ink-400'
+                }`}
+              />
+              {engineState === 'ready' ? 'Ready' : engineState === 'loading' ? 'Loading' : 'Idle'}
+            </span>
+          </div>
 
-        {engineState === 'loading' && (
-          <p className="mt-4 inline-flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400">
-            <Loader2 size={14} className="animate-spin" />
-            Loading conversion engine ({Math.round(engineProgress * 100)}% of ~31 MB) — only
-            needed the first time...
-          </p>
-        )}
+          {engineState === 'loading' && (
+            <div className="mt-4 rounded-[18px] bg-white/[0.08] px-4 py-3.5">
+              <p className="flex items-start gap-2 text-xs text-ink-200">
+                <Loader2 size={14} className="animate-spin shrink-0 mt-px" />
+                <span>
+                  Loading conversion engine ({Math.round(engineProgress * 100)}% of ~31 MB) — only
+                  needed the first time...
+                </span>
+              </p>
+              <div className="mt-3 h-1 bg-white/15 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-white rounded-full transition-all duration-300"
+                  style={{ width: `${Math.round(engineProgress * 100)}%` }}
+                />
+              </div>
+            </div>
+          )}
 
-        {error && (
-          <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-red-500">
-            <AlertCircle size={14} />
-            {error}
-          </p>
-        )}
+          <StatList
+            className="mt-3"
+            items={[
+              { label: 'Files', value: files.length },
+              { label: 'Converted', value: files.length > 0 ? `${doneCount}/${files.length}` : '—' },
+              { label: 'Output format', value: outputExt.toUpperCase() },
+            ]}
+          />
 
-        {/* Privacy badge */}
-        <div className="mt-6 block">
-          <span className="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900 text-emerald-600 dark:text-emerald-400 px-4 py-2 rounded-full text-sm font-medium">
-            <Lock size={13} />
+          <PillButton
+            variant="light"
+            onClick={downloadZip}
+            disabled={doneCount === 0 || zipping}
+            className="mt-6 w-full py-3.5"
+          >
+            <Download size={16} />
+            {zipping ? 'Zipping...' : 'Download All as ZIP'}
+          </PillButton>
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-ink-400">
+            <Lock size={11} />
             100% Client-Side Processing
-          </span>
-        </div>
-      </section>
+          </p>
+        </DarkCard>
+      </div>
 
       {/* Files to convert */}
       {files.length > 0 && (
-        <section className="max-w-5xl mx-auto px-6 pb-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+        <div className="mt-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-medium text-ink dark:text-white">
               Files to Convert ({files.length})
             </h2>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={downloadZip}
-                disabled={doneCount === 0 || zipping}
-                className="inline-flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium px-4 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Download size={14} />
-                {zipping ? 'Zipping...' : 'Download All as ZIP'}
-              </button>
-              <button
-                onClick={convertAll}
-                className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
-              >
-                <Zap size={14} />
-                Retry Failed
-              </button>
-            </div>
+            <PillButton variant="outline" onClick={convertAll} className="px-4 py-2 text-[13px]">
+              <Zap size={14} />
+              Retry Failed
+            </PillButton>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="mt-3.5 space-y-2.5">
             {files.map((file) => (
               <div
                 key={file.id}
-                className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden"
+                className="bg-white dark:bg-ink rounded-[20px] shadow-card dark:ring-1 dark:ring-white/5 p-3 pr-4 flex flex-wrap sm:flex-nowrap items-center gap-x-3.5 gap-y-3"
               >
-                <div className="relative h-28 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-800 dark:to-slate-800/40 flex items-center justify-center">
-                  <TileIcon size={36} className="text-blue-400 dark:text-blue-500" />
-                  <span className="absolute bottom-2 left-2 text-[10px] font-bold uppercase tracking-wide bg-white/80 dark:bg-slate-950/70 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded">
-                    {fileExt(file.name) || 'file'} → {outputExt}
-                  </span>
-                  <button
-                    aria-label="Remove file"
-                    onClick={() => removeFile(file.id)}
-                    className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition-colors"
-                  >
-                    <X size={12} />
-                  </button>
-                </div>
-                <div className="p-3">
-                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
+                <span className="w-14 h-12 rounded-[12px] bg-ink dark:bg-white flex items-center justify-center shrink-0">
+                  <TileIcon size={18} className="text-white dark:text-ink" />
+                </span>
+                <div className="flex-1 sm:flex-none sm:w-[34%] min-w-0">
+                  <p className="text-sm font-medium text-ink dark:text-white truncate">
                     {file.name}
                   </p>
-                  <div className="mt-2 flex items-center justify-between text-[11px]">
-                    <div>
-                      <p className="text-slate-400 dark:text-slate-500">Original</p>
-                      <p className="font-medium text-slate-600 dark:text-slate-300">
-                        {formatBytes(file.size)}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-slate-400 dark:text-slate-500">{outLabel}</p>
-                      <p className="font-medium text-slate-600 dark:text-slate-300">
-                        {file.outSize != null ? formatBytes(file.outSize) : '...'}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="mt-3 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <p className="mt-0.5 text-xs text-ink-400 truncate">
+                    Original {formatBytes(file.size)} &middot;{' '}
+                    <span className="uppercase">
+                      {fileExt(file.name) || 'file'} → {outputExt}
+                    </span>
+                  </p>
+                </div>
+
+                <div className="order-last sm:order-none w-full sm:w-auto sm:flex-1 min-w-0">
+                  <div className="h-1.5 bg-ink-100 dark:bg-white/10 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
-                        file.status === 'error' ? 'bg-red-500' : 'bg-blue-500'
+                        file.status === 'error' ? 'bg-red-500' : 'bg-ink dark:bg-white'
                       }`}
                       style={{ width: `${file.progress}%` }}
                     />
                   </div>
-                  {statusLabels[file.status] && (
-                    <p className="mt-3 text-center text-[11px] text-slate-400 dark:text-slate-500">
-                      {statusLabels[file.status]}
-                      {file.status === 'converting' && ` ${file.progress}%`}
-                    </p>
-                  )}
-                  {file.status === 'done' && (
-                    <button
-                      onClick={() => downloadOne(file)}
-                      className="mt-3 w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900 rounded-lg py-1.5 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors"
-                    >
-                      <Download size={12} />
-                      Download {outputExt.toUpperCase()}
-                    </button>
-                  )}
-                  {file.status === 'error' && (
-                    <p className="mt-3 text-center text-[11px] text-red-500">
-                      Conversion failed
-                    </p>
-                  )}
+                  <div className="mt-2 flex items-center justify-between gap-3 text-[11px]">
+                    <span className="text-ink-500 dark:text-ink-300">
+                      {statusLabels[file.status] && (
+                        <>
+                          {statusLabels[file.status]}
+                          {file.status === 'converting' && ` ${file.progress}%`}
+                        </>
+                      )}
+                      {file.status === 'done' && 'Done'}
+                      {file.status === 'error' && (
+                        <span className="text-red-600 dark:text-red-400">Conversion failed</span>
+                      )}
+                    </span>
+                    <span className="text-ink-500 dark:text-ink-300 whitespace-nowrap">
+                      {outLabel}{' '}
+                      <span className="font-medium text-ink dark:text-white">
+                        {file.outSize != null ? formatBytes(file.outSize) : '...'}
+                      </span>
+                    </span>
+                  </div>
                 </div>
+
+                {file.status === 'done' && (
+                  <button
+                    onClick={() => downloadOne(file)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-ink text-white hover:bg-ink-800 dark:bg-white dark:text-ink dark:hover:bg-ink-100 px-3.5 py-2 text-xs font-medium transition-colors shrink-0"
+                  >
+                    <Download size={13} />
+                    Download {outputExt.toUpperCase()}
+                  </button>
+                )}
+                <button
+                  aria-label="Remove file"
+                  onClick={() => removeFile(file.id)}
+                  className="w-8 h-8 -mr-1 rounded-full text-ink-500 hover:text-ink hover:bg-ink-50 dark:hover:text-white dark:hover:bg-white/10 flex items-center justify-center transition-colors shrink-0"
+                >
+                  <X size={16} />
+                </button>
               </div>
             ))}
           </div>
-        </section>
+        </div>
       )}
 
       {/* Feature cards */}
-      <section className="max-w-5xl mx-auto px-6 py-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {features.map(({ icon: Icon, title: t, description: d }) => (
-            <div
-              key={t}
-              className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6"
-            >
-              <Icon size={22} className="text-blue-500" />
-              <h3 className="mt-3 font-bold text-slate-900 dark:text-white">{t}</h3>
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{d}</p>
+      <div className="mt-7 grid grid-cols-1 md:grid-cols-3 gap-5">
+        {features.map(({ icon: Icon, title: t, description: d }) => (
+          <Card key={t} className="flex items-start gap-3.5 p-5 rounded-3xl">
+            <span className="w-10 h-10 rounded-full bg-ink dark:bg-white flex items-center justify-center shrink-0">
+              <Icon size={17} className="text-white dark:text-ink" />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-sm font-semibold text-ink dark:text-white">{t}</h3>
+              <p className="mt-1 text-xs text-ink-500 dark:text-ink-300 leading-relaxed">{d}</p>
             </div>
-          ))}
-        </div>
-      </section>
-    </>
+          </Card>
+        ))}
+      </div>
+    </section>
   )
 }

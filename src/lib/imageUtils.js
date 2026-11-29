@@ -1,3 +1,5 @@
+import { recordDownload } from './activity'
+
 export const MAX_SIZE = 50 * 1024 * 1024
 
 export function formatBytes(bytes) {
@@ -16,6 +18,8 @@ export function fileExt(name) {
 }
 
 export function downloadBlob(blob, name) {
+  // Feed the local-only Dashboard history (never sent anywhere)
+  recordDownload(name, blob.size)
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

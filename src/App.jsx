@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Header from './components/Header'
 import Sidebar from './components/Sidebar'
@@ -19,6 +19,8 @@ import ImageToPdf from './components/ImageToPdf'
 import PdfToImage from './components/PdfToImage'
 import RemoveBackground from './components/RemoveBackground'
 import BibliographyManager from './components/BibliographyManager'
+import Dashboard from './components/Dashboard'
+import { recordVisit } from './lib/activity'
 
 const jpgToPng = {
   title: 'JPG to PNG Converter',
@@ -468,8 +470,22 @@ function ToolPage({ tool }) {
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', tool.description)
+    recordVisit(tool.id)
   }, [tool])
   return tool.element
+}
+
+function DashboardPage() {
+  useEffect(() => {
+    document.title = 'FileHub — Free File Converter, PDF & Student Tools'
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute(
+        'content',
+        'Convert, compress and organize images, PDFs, video and audio right in your browser. Free, no uploads, no sign-up.'
+      )
+  }, [])
+  return <Dashboard />
 }
 
 function App() {
@@ -477,33 +493,50 @@ function App() {
   const mainRef = useRef(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
+  // Page entrance animation: .route-enter is on for ~1s after each navigation
+  // (see index.css). Set before paint so the new page never flashes in first.
+  const [entering, setEntering] = useState(true)
+  useLayoutEffect(() => {
+    setEntering(true)
+    const t = setTimeout(() => setEntering(false), 1100)
+    return () => clearTimeout(t)
+  }, [pathname])
+
   useEffect(() => {
     mainRef.current?.scrollTo(0, 0)
     setSidebarOpen(false)
   }, [pathname])
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-[#0B1120]">
-      <Header onMenuClick={() => setSidebarOpen(true)} />
-      <div className="flex flex-1 overflow-hidden">
+    // Outer gradient (from body) → frosted glass container on desktop → white
+    // sidebar card + main column. On phones the glass frame is dropped and the
+    // sidebar becomes a drawer.
+    <div className="h-[100dvh] flex lg:p-6">
+      <div className="flex-1 flex min-h-0 min-w-0 lg:gap-8 lg:p-6 lg:rounded-5xl lg:bg-white/40 lg:dark:bg-white/[0.04] lg:backdrop-blur-2xl lg:border lg:border-white/80 lg:dark:border-white/10 lg:shadow-glass">
         <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-        <main ref={mainRef} className="flex-1 overflow-y-auto">
-          <Routes>
-            <Route path="/" element={<Navigate to="/pdf-merge" replace />} />
-            {tools.map((tool) => (
-              // key forces a remount when switching between routes that share
-              // a component type, so one tool's files never leak into another
-              <Route
-                key={tool.id}
-                path={`/${tool.id}`}
-                element={<ToolPage key={tool.id} tool={tool} />}
-              />
-            ))}
-            <Route path="*" element={<Navigate to="/pdf-merge" replace />} />
-          </Routes>
-        </main>
+        <div className="flex-1 min-w-0 flex flex-col min-h-0">
+          <Header onMenuClick={() => setSidebarOpen(true)} />
+          {/* Negative margin + padding gives card shadows room inside the scroller */}
+          <main ref={mainRef} className="flex-1 overflow-y-auto lg:-mx-5 lg:px-5">
+            <div className={entering ? 'route-enter' : undefined}>
+            <Routes>
+              <Route path="/" element={<DashboardPage />} />
+              {tools.map((tool) => (
+                // key forces a remount when switching between routes that share
+                // a component type, so one tool's files never leak into another
+                <Route
+                  key={tool.id}
+                  path={`/${tool.id}`}
+                  element={<ToolPage key={tool.id} tool={tool} />}
+                />
+              ))}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+            </div>
+            <Footer />
+          </main>
+        </div>
       </div>
-      <Footer />
     </div>
   )
 }

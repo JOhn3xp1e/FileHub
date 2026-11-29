@@ -2,14 +2,27 @@ import { useRef, useState } from 'react'
 import JSZip from 'jszip'
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import {
-  Info,
   FileText,
-  Trash2,
+  X,
   Plus,
   Download,
   Lock,
   AlertCircle,
+  UploadCloud,
+  ShieldCheck,
 } from 'lucide-react'
+import {
+  PageHeader,
+  PillTabs,
+  PDF_TABS,
+  Card,
+  DarkCard,
+  CardTitle,
+  Segmented,
+  StatList,
+  PillButton,
+  InfoCard,
+} from './ui'
 import { MAX_SIZE, formatBytes, baseName, downloadBlob } from '../lib/imageUtils'
 
 // Render scale relative to the PDF's native size — higher means sharper,
@@ -52,7 +65,7 @@ export default function PdfToImage({ format = 'jpg' } = {}) {
         if (renderToken.current !== token) break
         setThumbs((prev) => ({ ...prev, [i]: url }))
       }
-      pdf.destroy()
+      pdf.loadingTask.destroy()
     } catch (err) {
       // Previews are a bonus — conversion still works without them.
       console.error('Page preview rendering failed:', err)
@@ -82,7 +95,7 @@ export default function PdfToImage({ format = 'jpg' } = {}) {
       // pdf.js detaches the buffer it's handed, so each read gets its own copy
       const pdf = await pdfjs.getDocument({ data: buffer.slice(0) }).promise
       const pageCount = pdf.numPages
-      pdf.destroy()
+      pdf.loadingTask.destroy()
       setEntry((e) => ({ ...e, pages: pageCount, status: 'ready' }))
       renderThumbs(buffer.slice(0), pageCount)
     } catch (err) {
@@ -136,7 +149,7 @@ export default function PdfToImage({ format = 'jpg' } = {}) {
         images.push({ name: `${base}-page-${String(i).padStart(pad, '0')}.${ext}`, blob })
         setProgress(Math.round((i / pdf.numPages) * 100))
       }
-      pdf.destroy()
+      pdf.loadingTask.destroy()
 
       if (images.length === 1) {
         downloadBlob(images[0].blob, images[0].name)
@@ -158,30 +171,24 @@ export default function PdfToImage({ format = 'jpg' } = {}) {
   const pages = entry?.status === 'ready' ? entry.pages : 0
 
   return (
-    <section className="max-w-5xl mx-auto px-6 py-10">
-      <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-        PDF to {label} Converter
-      </h1>
-      <p className="mt-2 text-slate-500 dark:text-slate-400">
-        Turn every page of a PDF into a high-quality {label} image.
-      </p>
+    <section className="px-4 sm:px-6 lg:px-0 pt-2 lg:pt-3">
+      <PageHeader
+        title={`PDF to ${label} Converter`}
+        subtitle={`Turn every page of a PDF into a high-quality ${label} image.`}
+      />
 
-      {/* Privacy banner */}
-      <div className="mt-5 flex items-center gap-2.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 text-blue-700 dark:text-blue-300 text-sm rounded-xl px-4 py-3">
-        <Info size={15} className="shrink-0" />
-        Files never leave your device. All processing happens locally in your browser.
-      </div>
+      <PillTabs items={PDF_TABS} className="mt-5" />
 
       {error && (
-        <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-red-500">
+        <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-red-600 dark:text-red-400">
           <AlertCircle size={14} />
           {error}
         </p>
       )}
 
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        {/* Left column */}
-        <div className="lg:col-span-2 space-y-5">
+      <div className="mt-5 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
+        {/* Left: file + page previews */}
+        <div className="space-y-3.5">
           <input
             ref={inputRef}
             type="file"
@@ -206,168 +213,162 @@ export default function PdfToImage({ format = 'jpg' } = {}) {
                 setDragActive(false)
                 addFile(e.dataTransfer.files)
               }}
-              className={`w-full border-2 border-dashed rounded-xl py-14 flex flex-col items-center transition-colors ${
+              className={`w-full rounded-4xl border-[1.5px] border-dashed flex flex-col items-center text-center px-6 py-14 sm:py-16 transition-colors ${
                 dragActive
-                  ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400'
-                  : 'border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50/30 dark:hover:bg-blue-950/20'
+                  ? 'border-ink bg-white dark:border-white dark:bg-white/10'
+                  : 'border-ink-400 bg-white/55 hover:bg-white/80 dark:border-ink-500 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]'
               }`}
             >
-              <span className="w-9 h-9 rounded-full border border-current flex items-center justify-center">
-                <Plus size={16} />
+              <span className="w-[60px] h-[60px] rounded-full bg-ink dark:bg-white flex items-center justify-center">
+                <UploadCloud size={24} className="text-white dark:text-ink" />
               </span>
-              <span className="mt-2.5 text-sm font-semibold">
+              <span className="mt-4 text-[17px] font-medium text-ink dark:text-white">
                 Drop your PDF here or click to browse
               </span>
-              <span className="mt-0.5 text-xs opacity-70">One PDF up to 50MB</span>
+              <span className="mt-1 text-[13px] text-ink-400">One PDF up to 50MB</span>
+              <span className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white dark:bg-transparent ring-[1.5px] ring-inset ring-ink dark:ring-white/60 text-[13px] font-medium text-ink dark:text-white">
+                <Plus size={15} />
+                Select file
+              </span>
             </button>
           )}
 
           {entry && (
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm px-4 py-3.5 flex items-center gap-3">
-              <div className="w-12 h-14 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md flex items-center justify-center shrink-0">
-                <FileText size={18} className="text-slate-400 dark:text-slate-500" />
-              </div>
+            <Card className="rounded-3xl pl-3.5 pr-4 py-3 flex items-center gap-3.5">
+              <span className="w-10 h-12 rounded-[10px] bg-ink dark:bg-white flex items-center justify-center shrink-0 text-[10px] font-bold text-white dark:text-ink">
+                PDF
+              </span>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
+                <p className="text-sm font-medium text-ink dark:text-white truncate">
                   {entry.name}
                 </p>
-                <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
-                  {formatBytes(entry.size)} &bull;{' '}
+                <p className="text-xs text-ink-400 mt-0.5">
                   {entry.status === 'loading' && 'Reading...'}
                   {entry.status === 'ready' &&
-                    `${entry.pages} Page${entry.pages === 1 ? '' : 's'}`}
+                    `${entry.pages} page${entry.pages === 1 ? '' : 's'}`}
                   {entry.status === 'error' && (
-                    <span className="text-red-500">{entry.errorMsg}</span>
+                    <span className="text-red-600 dark:text-red-400">{entry.errorMsg}</span>
                   )}
+                  {' '}&middot; {formatBytes(entry.size)}
                 </p>
               </div>
               <button
                 aria-label="Remove file"
                 onClick={removeFile}
-                className="w-8 h-8 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center justify-center transition-colors shrink-0"
+                className="w-8 h-8 -mr-1 rounded-full text-ink-500 hover:text-ink hover:bg-ink-50 dark:hover:text-white dark:hover:bg-white/10 flex items-center justify-center transition-colors shrink-0"
               >
-                <Trash2 size={15} />
+                <X size={16} />
               </button>
-            </div>
+            </Card>
           )}
 
           {/* Page previews */}
           {entry?.status === 'ready' && (
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-slate-900 dark:text-white">Pages</h2>
-                <p className="text-xs text-slate-400 dark:text-slate-500">
-                  {entry.pages} image{entry.pages === 1 ? '' : 's'} out
-                </p>
-              </div>
-              <div className="mt-4 grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3 max-h-80 overflow-y-auto pr-1">
+            <Card className="p-5 sm:p-6">
+              <CardTitle
+                actions={
+                  <span className="text-xs text-ink-400">
+                    {entry.pages} image{entry.pages === 1 ? '' : 's'} out
+                  </span>
+                }
+              >
+                Pages ({entry.pages})
+              </CardTitle>
+              <div className="mt-5 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3.5 max-h-[520px] overflow-y-auto pr-1">
                 {Array.from({ length: entry.pages }, (_, i) => i + 1).map((page) => {
                   const thumb = thumbs[page]
                   return (
-                    <div
-                      key={page}
-                      className="relative aspect-[3/4] rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 overflow-hidden flex items-center justify-center"
-                    >
-                      {thumb ? (
-                        <img
-                          src={thumb}
-                          alt={`Page ${page}`}
-                          className="absolute inset-0 w-full h-full object-cover"
-                        />
-                      ) : (
-                        <FileText size={16} className="text-slate-300 dark:text-slate-600" />
-                      )}
-                      <span className="absolute bottom-1 right-1 text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/50 text-white">
-                        {page}
-                      </span>
+                    <div key={page} className="min-w-0">
+                      <div className="relative aspect-[3/4] rounded-xl bg-ink-25 dark:bg-ink-800 ring-1 ring-ink-100 dark:ring-white/5 overflow-hidden flex items-center justify-center">
+                        {thumb ? (
+                          <img
+                            src={thumb}
+                            alt={`Page ${page}`}
+                            className="absolute inset-0 w-full h-full object-contain"
+                          />
+                        ) : (
+                          <FileText size={16} className="text-ink-300 dark:text-ink-600" />
+                        )}
+                      </div>
+                      <p className="mt-2 text-xs text-ink-700 dark:text-ink-300">Page {page}</p>
                     </div>
                   )
                 })}
               </div>
-            </div>
+            </Card>
           )}
         </div>
 
-        {/* Right column */}
-        <div className="space-y-5">
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
-            <h2 className="font-bold text-slate-900 dark:text-white">Output Options</h2>
+        {/* Right: output options + privacy */}
+        <div className="space-y-5 lg:sticky lg:top-0">
+          <DarkCard className="p-6">
+            <CardTitle dark>Output Options</CardTitle>
 
-            <p className="mt-4 text-xs font-semibold text-slate-700 dark:text-slate-300">Quality</p>
-            <div className="mt-2 grid grid-cols-2 gap-1 bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
-              <button
-                onClick={() => setQuality('standard')}
-                className={`py-2 rounded-md text-xs font-semibold transition-colors ${
-                  quality === 'standard'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                Standard
-              </button>
-              <button
-                onClick={() => setQuality('high')}
-                className={`py-2 rounded-md text-xs font-semibold transition-colors ${
-                  quality === 'high'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                High &mdash; print
-              </button>
-            </div>
-            <p className="mt-2 text-[11px] text-slate-400 dark:text-slate-500">
+            <p className="mt-5 text-xs text-ink-300">Quality</p>
+            <Segmented
+              dark
+              className="mt-2"
+              value={quality}
+              onChange={setQuality}
+              options={[
+                { value: 'standard', label: 'Standard' },
+                { value: 'high', label: 'High — print' },
+              ]}
+            />
+            <p className="mt-2.5 text-[11px] text-ink-400">
               {quality === 'standard'
                 ? 'Crisp on screen, smaller files.'
                 : 'Higher resolution, best for printing.'}
             </p>
 
-            <dl className="mt-4 space-y-2.5 text-sm border-t border-slate-100 dark:border-slate-800 pt-4">
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Pages</dt>
-                <dd className="font-semibold text-slate-800 dark:text-slate-200">
-                  {entry?.status === 'ready' ? pages : '—'}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Output</dt>
-                <dd className="font-semibold text-slate-800 dark:text-slate-200">
-                  {entry?.status === 'ready'
-                    ? pages === 1
-                      ? `${label} file`
-                      : `ZIP of ${label}s`
-                    : '—'}
-                </dd>
-              </div>
-            </dl>
+            <StatList
+              className="mt-3"
+              items={[
+                { label: 'Pages', value: entry?.status === 'ready' ? pages : '—' },
+                {
+                  label: 'Output',
+                  value:
+                    entry?.status === 'ready'
+                      ? pages === 1
+                        ? `${label} file`
+                        : `ZIP of ${label}s`
+                      : '—',
+                },
+              ]}
+            />
 
             {converting && (
               <div className="mt-4">
-                <div className="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-blue-500 rounded-full transition-all duration-300"
+                    className="h-full bg-white rounded-full transition-all duration-300"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
-                <p className="mt-1.5 text-center text-[11px] text-slate-400 dark:text-slate-500">
+                <p className="mt-2 text-center text-[11px] text-ink-300">
                   Rendering pages... {progress}%
                 </p>
               </div>
             )}
 
-            <button
+            <PillButton
+              variant="light"
               onClick={convert}
               disabled={entry?.status !== 'ready' || converting}
-              className="mt-5 w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="mt-6 w-full py-3.5"
             >
-              <Download size={15} />
+              <Download size={16} />
               {converting ? 'Converting...' : `Convert to ${label}`}
-            </button>
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-slate-400 dark:text-slate-500">
-              <Lock size={10} />
+            </PillButton>
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-ink-400">
+              <Lock size={11} />
               {entry?.status !== 'ready' ? 'Add a PDF to get started' : 'No upload — 100% local'}
             </p>
-          </div>
+          </DarkCard>
+
+          <InfoCard icon={ShieldCheck} title="One PDF up to 50MB">
+            Pages are rendered right here in your browser.
+          </InfoCard>
         </div>
       </div>
     </section>

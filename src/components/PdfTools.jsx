@@ -1,16 +1,27 @@
 import { useRef, useState } from 'react'
 import {
-  Info,
   GripVertical,
-  FileText,
-  Trash2,
   Plus,
-  FilePlus2,
+  X,
   Download,
   Lock,
   AlertCircle,
+  UploadCloud,
+  ArrowUpDown,
+  ShieldCheck,
 } from 'lucide-react'
 import { MAX_SIZE, formatBytes, downloadBlob } from '../lib/imageUtils'
+import {
+  PageHeader,
+  PillTabs,
+  PDF_TABS,
+  DarkCard,
+  CardTitle,
+  Toggle,
+  StatList,
+  PillButton,
+  InfoCard,
+} from './ui'
 
 export default function PdfTools() {
   const [files, setFiles] = useState([])
@@ -130,31 +141,27 @@ export default function PdfTools() {
     addFiles(e.dataTransfer.files)
   }
 
-  return (
-    <section className="max-w-5xl mx-auto px-6 py-10">
-      <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-        Merge PDF Documents
-      </h1>
-      <p className="mt-2 text-slate-500 dark:text-slate-400">
-        Combine multiple PDF files into a single document in seconds.
-      </p>
+  const empty = files.length === 0
 
-      {/* Privacy banner */}
-      <div className="mt-5 flex items-center gap-2.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 text-blue-700 dark:text-blue-300 text-sm rounded-xl px-4 py-3">
-        <Info size={15} className="shrink-0" />
-        Files never leave your device. All processing happens locally in your browser.
-      </div>
+  return (
+    <section className="px-4 sm:px-6 lg:px-0 pt-2 lg:pt-3">
+      <PageHeader
+        title="Merge PDF"
+        subtitle="Combine multiple PDFs into one file — processed right in your browser."
+      />
+
+      <PillTabs items={PDF_TABS} className="mt-5" />
 
       {error && (
-        <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-red-500">
+        <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-red-600 dark:text-red-400">
           <AlertCircle size={14} />
           {error}
         </p>
       )}
 
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        {/* File list */}
-        <div className="lg:col-span-2 space-y-3">
+      <div className="mt-5 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
+        {/* Left: dropzone + file list */}
+        <div className="space-y-3.5">
           <input
             ref={inputRef}
             type="file"
@@ -167,56 +174,6 @@ export default function PdfTools() {
             }}
           />
 
-          {files.map((file) => (
-            <div
-              key={file.id}
-              draggable
-              onDragStart={() => setDragId(file.id)}
-              onDragEnd={() => setDragId(null)}
-              onDragOver={(e) => {
-                e.preventDefault()
-                reorder(file.id)
-              }}
-              className={`bg-white dark:bg-slate-900 rounded-xl border shadow-sm px-4 py-3.5 flex items-center gap-3 transition-opacity ${
-                dragId === file.id
-                  ? 'opacity-50 border-blue-400'
-                  : 'border-slate-200 dark:border-slate-800'
-              }`}
-            >
-              <GripVertical
-                size={16}
-                className="text-slate-300 dark:text-slate-600 cursor-grab shrink-0"
-              />
-              <div className="w-12 h-14 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md flex items-center justify-center shrink-0">
-                <FileText size={18} className="text-slate-400 dark:text-slate-500" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
-                  {file.name}
-                </p>
-                <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
-                  {formatBytes(file.size)} &bull;{' '}
-                  {file.status === 'loading' && 'Reading...'}
-                  {file.status === 'ready' &&
-                    `${file.pages} Page${file.pages === 1 ? '' : 's'}`}
-                  {file.status === 'error' && (
-                    <span className="text-red-500">
-                      {file.errorMsg || "Can't read this PDF"}
-                    </span>
-                  )}
-                </p>
-              </div>
-              <button
-                aria-label={`Remove ${file.name}`}
-                onClick={() => removeFile(file.id)}
-                className="w-8 h-8 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center justify-center transition-colors shrink-0"
-              >
-                <Trash2 size={15} />
-              </button>
-            </div>
-          ))}
-
-          {/* Add files dropzone */}
           <button
             onClick={() => inputRef.current?.click()}
             onDragOver={(e) => {
@@ -225,95 +182,140 @@ export default function PdfTools() {
             }}
             onDragLeave={() => setDragActive(false)}
             onDrop={onDropFiles}
-            className={`w-full border-2 border-dashed rounded-xl flex flex-col items-center transition-colors ${
-              files.length === 0 ? 'py-14' : 'py-8'
+            className={`w-full rounded-4xl border-[1.5px] border-dashed flex flex-col items-center text-center px-6 transition-[background-color,border-color,transform] duration-300 ease-out-expo active:scale-[0.99] ${
+              empty ? 'py-14 sm:py-16' : 'py-8'
             } ${
               dragActive
-                ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400'
-                : 'border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50/30 dark:hover:bg-blue-950/20'
+                ? 'border-ink bg-white dark:border-white dark:bg-white/10 scale-[1.015]'
+                : 'border-ink-400 bg-white/55 hover:bg-white/80 dark:border-ink-500 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]'
             }`}
           >
-            <span className="w-9 h-9 rounded-full border border-current flex items-center justify-center">
-              <Plus size={16} />
+            <span
+              className={`rounded-full bg-ink dark:bg-white flex items-center justify-center ${
+                empty ? 'w-[60px] h-[60px]' : 'w-11 h-11'
+              }`}
+            >
+              <UploadCloud size={empty ? 24 : 18} className="text-white dark:text-ink" />
             </span>
-            <span className="mt-2.5 text-sm font-semibold">
-              {files.length === 0 ? 'Drop your PDFs here or click to browse' : 'Add more files'}
+            <span className="mt-4 text-[17px] font-medium text-ink dark:text-white">
+              {empty ? 'Drop your PDFs here or click to browse' : 'Add more files'}
             </span>
-            <span className="mt-0.5 text-xs opacity-70">or drag and drop here</span>
+            <span className="mt-1 text-[13px] text-ink-400">
+              or drag and drop here &middot; up to 50MB each
+            </span>
+            {empty && (
+              <span className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white dark:bg-transparent ring-[1.5px] ring-inset ring-ink dark:ring-white/60 text-[13px] font-medium text-ink dark:text-white">
+                <Plus size={15} />
+                Select files
+              </span>
+            )}
           </button>
-        </div>
 
-        {/* Right column */}
-        <div className="space-y-5">
-          {/* Merge options */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
-            <h2 className="font-bold text-slate-900 dark:text-white">Merge Options</h2>
+          {!empty && (
+            <div className="flex items-center justify-between pt-2">
+              <h2 className="text-lg font-medium text-ink dark:text-white">
+                Files ({files.length})
+              </h2>
+              <span className="inline-flex items-center gap-1.5 text-xs text-ink-700 dark:text-ink-300">
+                <ArrowUpDown size={14} />
+                Drag to reorder
+              </span>
+            </div>
+          )}
 
-            <div className="mt-4 flex items-center justify-between gap-3 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2.5">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center shrink-0">
-                  <FilePlus2 size={15} className="text-blue-600 dark:text-blue-400" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                    Insert Blank Pages
-                  </p>
-                  <p className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
-                    Add a separator between documents
-                  </p>
-                </div>
-              </div>
-              <button
-                aria-label="Toggle insert blank pages"
-                onClick={() => setInsertBlanks((v) => !v)}
-                className={`w-9 h-5 rounded-full relative shrink-0 transition-colors ${
-                  insertBlanks ? 'bg-blue-600' : 'bg-slate-200 dark:bg-slate-700'
+          <div className="space-y-2.5">
+            {files.map((file, index) => (
+              <div
+                key={file.id}
+                draggable
+                onDragStart={() => setDragId(file.id)}
+                onDragEnd={() => setDragId(null)}
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  reorder(file.id)
+                }}
+                className={`bg-white dark:bg-ink rounded-[20px] shadow-card pl-3.5 pr-4 py-3 flex items-center gap-3.5 animate-fade-up [animation-fill-mode:backwards] transition ${
+                  dragId === file.id
+                    ? 'opacity-60 ring-[1.5px] ring-ink dark:ring-white'
+                    : 'dark:ring-1 dark:ring-white/5'
                 }`}
               >
-                <span
-                  className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${
-                    insertBlanks ? 'left-[18px]' : 'left-0.5'
-                  }`}
-                />
-              </button>
+                <GripVertical size={18} className="text-ink-300 dark:text-ink-600 cursor-grab shrink-0" />
+                <span className="w-10 h-12 rounded-[10px] bg-ink dark:bg-white flex items-center justify-center shrink-0 text-[10px] font-bold text-white dark:text-ink">
+                  PDF
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-ink dark:text-white truncate">{file.name}</p>
+                  <p className="text-xs text-ink-400 mt-0.5">
+                    {file.status === 'loading' && 'Reading...'}
+                    {file.status === 'ready' && `${file.pages} page${file.pages === 1 ? '' : 's'}`}
+                    {file.status === 'error' && (
+                      <span className="text-red-600 dark:text-red-400">
+                        {file.errorMsg || "Can't read this PDF"}
+                      </span>
+                    )}
+                    {' '}&middot; {formatBytes(file.size)}
+                  </p>
+                </div>
+                <span className="w-[30px] h-[30px] rounded-full bg-ink-50 dark:bg-ink-800 flex items-center justify-center text-xs font-semibold text-ink dark:text-white shrink-0">
+                  {index + 1}
+                </span>
+                <button
+                  aria-label={`Remove ${file.name}`}
+                  onClick={() => removeFile(file.id)}
+                  className="w-8 h-8 -mr-1 rounded-full text-ink-500 hover:text-ink hover:bg-ink-50 dark:hover:text-white dark:hover:bg-white/10 flex items-center justify-center transition-colors shrink-0"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right: options + privacy */}
+        <div className="space-y-5 lg:sticky lg:top-0">
+          <DarkCard className="p-6">
+            <CardTitle dark>Merge Options</CardTitle>
+
+            <div className="mt-5 flex items-center gap-3 rounded-[18px] bg-white/[0.08] px-4 py-3.5">
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium">Insert Blank Pages</p>
+                <p className="mt-0.5 text-[11px] text-ink-300">Add a separator between documents</p>
+              </div>
+              <Toggle
+                checked={insertBlanks}
+                onChange={setInsertBlanks}
+                label="Toggle insert blank pages"
+              />
             </div>
 
-            <dl className="mt-4 space-y-2.5 text-sm border-t border-slate-100 dark:border-slate-800 pt-4">
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Total Files</dt>
-                <dd className="font-semibold text-slate-800 dark:text-slate-200">
-                  {files.length}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Total Size</dt>
-                <dd className="font-semibold text-slate-800 dark:text-slate-200">
-                  {files.length > 0 ? formatBytes(totalSize) : '—'}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Output Pages</dt>
-                <dd className="font-semibold text-blue-600 dark:text-blue-400">
-                  {readyFiles.length > 0 ? totalPages : '—'}
-                </dd>
-              </div>
-            </dl>
+            <StatList
+              className="mt-3"
+              items={[
+                { label: 'Total Files', value: files.length },
+                { label: 'Total Size', value: files.length > 0 ? formatBytes(totalSize) : '—' },
+                { label: 'Output Pages', value: readyFiles.length > 0 ? totalPages : '—' },
+              ]}
+            />
 
-            <button
+            <PillButton
+              variant="light"
               onClick={merge}
               disabled={readyFiles.length < 2 || merging}
-              className="mt-5 w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="mt-6 w-full py-3.5"
             >
-              <Download size={15} />
+              <Download size={16} />
               {merging ? 'Merging...' : 'Merge & Download'}
-            </button>
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-slate-400 dark:text-slate-500">
-              <Lock size={10} />
-              {readyFiles.length < 2
-                ? 'Add at least 2 PDFs to merge'
-                : 'No upload — 100% local merge'}
+            </PillButton>
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-ink-400">
+              <Lock size={11} />
+              {readyFiles.length < 2 ? 'Add at least 2 PDFs to merge' : 'No upload — 100% local merge'}
             </p>
-          </div>
+          </DarkCard>
+
+          <InfoCard icon={ShieldCheck} title="Private by design">
+            Your PDFs never leave this device — merging runs locally.
+          </InfoCard>
         </div>
       </div>
     </section>

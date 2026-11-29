@@ -1,10 +1,21 @@
-import coreURL from '@ffmpeg/core?url'
-import wasmURL from '@ffmpeg/core/wasm?url'
-import coreMtURL from '@ffmpeg/core-mt?url'
-import wasmMtURL from '@ffmpeg/core-mt/wasm?url'
-import workerMtURL from '@ffmpeg/core-mt/worker?url'
-
 export { fetchFile } from '@ffmpeg/util'
+
+// The core wasm files are ~31MB each — over the 25 MiB per-file limit of
+// Cloudflare static assets — so they're served from jsDelivr instead of being
+// bundled. jsDelivr sends CORS + `Cross-Origin-Resource-Policy: cross-origin`,
+// so they still load under our COEP isolation. Pinned to an exact version:
+// keep CORE_VERSION in sync with @ffmpeg/core and @ffmpeg/core-mt in
+// package.json. Only the engine comes from the CDN; user files never leave
+// the device.
+const CORE_VERSION = '0.12.10'
+const CDN = 'https://cdn.jsdelivr.net/npm'
+const ST_BASE = `${CDN}/@ffmpeg/core@${CORE_VERSION}/dist/esm`
+const MT_BASE = `${CDN}/@ffmpeg/core-mt@${CORE_VERSION}/dist/esm`
+const coreURL = `${ST_BASE}/ffmpeg-core.js`
+const wasmURL = `${ST_BASE}/ffmpeg-core.wasm`
+const coreMtURL = `${MT_BASE}/ffmpeg-core.js`
+const wasmMtURL = `${MT_BASE}/ffmpeg-core.wasm`
+const workerMtURL = `${MT_BASE}/ffmpeg-core.worker.js`
 
 // The ffmpeg core is a ~31MB wasm binary, so everything here is lazy:
 // nothing downloads until the first media conversion is requested.

@@ -4,13 +4,14 @@ import {
   Type,
   Mail,
   Wifi,
-  Plus,
+  UploadCloud,
   X,
   QrCode,
   Download,
   ShieldCheck,
 } from 'lucide-react'
 import { downloadBlob } from '../lib/imageUtils'
+import { PageHeader, Card, DarkCard, CardTitle, Segmented, PillButton, InfoCard } from './ui'
 
 const RECENT_KEY = 'filehub-qr-recent'
 
@@ -95,7 +96,7 @@ function loadImage(src) {
 export default function QrGenerator() {
   const [tab, setTab] = useState('url')
   const [fields, setFields] = useState(emptyFields)
-  const [darkColor, setDarkColor] = useState('#2563EB')
+  const [darkColor, setDarkColor] = useState('#1C1C1E')
   const [lightColor, setLightColor] = useState('#FFFFFF')
   const [size, setSize] = useState(512)
   const [logoUrl, setLogoUrl] = useState(null)
@@ -243,185 +244,170 @@ export default function QrGenerator() {
 
   const qualityLabel = size <= 256 ? 'HD' : size <= 512 ? 'Ultra HD' : '4K'
 
+
   const inputClass =
-    'mt-2 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500'
-  const labelClass = 'block mt-5 text-xs font-semibold text-slate-700 dark:text-slate-300'
+    'mt-2 w-full rounded-2xl border border-transparent bg-ink-50 dark:bg-ink-800 px-4 py-3 text-sm text-ink dark:text-white placeholder:text-ink-400 focus:outline-none focus:border-ink-300 focus:bg-white dark:focus:bg-ink-700 dark:focus:border-white/20 transition-colors'
+  const labelClass = 'block mt-5 first:mt-0 text-xs font-medium text-ink-500 dark:text-ink-300'
+  const sectionLabel = 'text-[11px] font-medium tracking-[0.08em] uppercase text-ink-400'
+  const darkOutlineBtn =
+    'inline-flex items-center justify-center rounded-full px-4 py-3 text-xs font-medium text-white ring-1 ring-inset ring-white/40 hover:bg-white/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
 
   return (
-    <section className="max-w-5xl mx-auto px-6 py-10">
-      <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-        QR Code Generator
-      </h1>
-      <p className="mt-2 text-slate-500 dark:text-slate-400">
-        Create professional, custom QR codes instantly. Fast, local, and private.
-      </p>
+    <section className="px-4 sm:px-6 lg:px-0 pt-2 lg:pt-3">
+      <PageHeader
+        title="QR Generator"
+        subtitle="Create QR codes for links, text, email and Wi-Fi — fast, local and private."
+      />
 
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+      {/* Type tabs */}
+      <div className="mt-5 flex flex-wrap gap-2.5">
+        {tabs.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            onClick={() => setTab(id)}
+            aria-pressed={tab === id}
+            className={`inline-flex items-center gap-2 px-[18px] py-2.5 rounded-full text-[13px] font-medium transition-colors ${
+              tab === id
+                ? 'bg-ink text-white dark:bg-white dark:text-ink'
+                : 'bg-white text-ink-700 hover:bg-ink-50 dark:bg-ink-800 dark:text-ink-200 dark:hover:bg-ink-700'
+            }`}
+          >
+            <Icon size={14} />
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-5 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
         {/* Left column */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="space-y-5 min-w-0">
           {/* Generator card */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
-            {/* Tabs */}
-            <div className="grid grid-cols-4 gap-1 bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
-              {tabs.map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  onClick={() => setTab(id)}
-                  className={`flex items-center justify-center gap-1.5 py-2 rounded-md text-xs font-semibold transition-colors ${
-                    tab === id
-                      ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <Icon size={13} />
-                  {label}
-                </button>
-              ))}
-            </div>
+          <Card className="p-5 sm:p-6">
+            <CardTitle actions={<span className="text-[11px] text-ink-400">Updates live</span>}>
+              Content &amp; Style
+            </CardTitle>
 
             {/* Inputs per tab */}
-            {tab === 'url' && (
-              <>
-                <label className={labelClass}>Destination URL</label>
-                <input
-                  type="text"
-                  value={fields.url}
-                  onChange={(e) => setField('url', e.target.value)}
-                  placeholder="https://yourwebsite.com/landing"
-                  className={inputClass}
-                />
-              </>
-            )}
-            {tab === 'text' && (
-              <>
-                <label className={labelClass}>Your Text</label>
-                <textarea
-                  rows={3}
-                  value={fields.text}
-                  onChange={(e) => setField('text', e.target.value)}
-                  placeholder="Any text you want to encode..."
-                  className={`${inputClass} resize-none`}
-                />
-              </>
-            )}
-            {tab === 'email' && (
-              <>
-                <label className={labelClass}>Email Address</label>
-                <input
-                  type="email"
-                  value={fields.emailTo}
-                  onChange={(e) => setField('emailTo', e.target.value)}
-                  placeholder="hello@example.com"
-                  className={inputClass}
-                />
-                <label className={labelClass}>Subject (optional)</label>
-                <input
-                  type="text"
-                  value={fields.emailSubject}
-                  onChange={(e) => setField('emailSubject', e.target.value)}
-                  placeholder="Inquiry"
-                  className={inputClass}
-                />
-              </>
-            )}
-            {tab === 'wifi' && (
-              <>
-                <label className={labelClass}>Network Name (SSID)</label>
-                <input
-                  type="text"
-                  value={fields.ssid}
-                  onChange={(e) => setField('ssid', e.target.value)}
-                  placeholder="MyHomeWiFi"
-                  className={inputClass}
-                />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className={labelClass}>Password</label>
-                    <input
-                      type="text"
-                      value={fields.wifiPass}
-                      onChange={(e) => setField('wifiPass', e.target.value)}
-                      placeholder="Password"
-                      className={inputClass}
-                    />
+            <div className="mt-5">
+              {tab === 'url' && (
+                <>
+                  <label className={labelClass}>Destination URL</label>
+                  <input
+                    type="text"
+                    value={fields.url}
+                    onChange={(e) => setField('url', e.target.value)}
+                    placeholder="https://yourwebsite.com/landing"
+                    className={inputClass}
+                  />
+                </>
+              )}
+              {tab === 'text' && (
+                <>
+                  <label className={labelClass}>Your Text</label>
+                  <textarea
+                    rows={3}
+                    value={fields.text}
+                    onChange={(e) => setField('text', e.target.value)}
+                    placeholder="Any text you want to encode..."
+                    className={`${inputClass} resize-none`}
+                  />
+                </>
+              )}
+              {tab === 'email' && (
+                <>
+                  <label className={labelClass}>Email Address</label>
+                  <input
+                    type="email"
+                    value={fields.emailTo}
+                    onChange={(e) => setField('emailTo', e.target.value)}
+                    placeholder="hello@example.com"
+                    className={inputClass}
+                  />
+                  <label className={labelClass}>Subject (optional)</label>
+                  <input
+                    type="text"
+                    value={fields.emailSubject}
+                    onChange={(e) => setField('emailSubject', e.target.value)}
+                    placeholder="Inquiry"
+                    className={inputClass}
+                  />
+                </>
+              )}
+              {tab === 'wifi' && (
+                <>
+                  <label className={labelClass}>Network Name (SSID)</label>
+                  <input
+                    type="text"
+                    value={fields.ssid}
+                    onChange={(e) => setField('ssid', e.target.value)}
+                    placeholder="MyHomeWiFi"
+                    className={inputClass}
+                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className={`${labelClass} !mt-5`}>Password</label>
+                      <input
+                        type="text"
+                        value={fields.wifiPass}
+                        onChange={(e) => setField('wifiPass', e.target.value)}
+                        placeholder="Password"
+                        className={inputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={`${labelClass} !mt-5`}>Security</label>
+                      <select
+                        value={fields.wifiSec}
+                        onChange={(e) => setField('wifiSec', e.target.value)}
+                        className={inputClass}
+                      >
+                        <option value="WPA">WPA / WPA2</option>
+                        <option value="WEP">WEP</option>
+                        <option value="nopass">None (open)</option>
+                      </select>
+                    </div>
                   </div>
-                  <div>
-                    <label className={labelClass}>Security</label>
-                    <select
-                      value={fields.wifiSec}
-                      onChange={(e) => setField('wifiSec', e.target.value)}
-                      className={inputClass}
-                    >
-                      <option value="WPA">WPA / WPA2</option>
-                      <option value="WEP">WEP</option>
-                      <option value="nopass">None (open)</option>
-                    </select>
-                  </div>
-                </div>
-              </>
-            )}
+                </>
+              )}
+            </div>
 
-            {/* Options row */}
-            <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {/* Colours + logo */}
+            <div className="mt-6 pt-6 border-t border-ink-100 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">Colors</p>
-                <div className="mt-2 flex items-center gap-2">
-                  <label className="flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 cursor-pointer">
-                    <input
-                      type="color"
-                      value={darkColor}
-                      onChange={(e) => setDarkColor(e.target.value)}
-                      className="w-5 h-5 rounded border-0 bg-transparent cursor-pointer p-0"
-                    />
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium uppercase">
-                      {darkColor}
-                    </span>
-                  </label>
-                  <label className="flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 cursor-pointer">
-                    <input
-                      type="color"
-                      value={lightColor}
-                      onChange={(e) => setLightColor(e.target.value)}
-                      className="w-5 h-5 rounded border-0 bg-transparent cursor-pointer p-0"
-                    />
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium uppercase">
-                      {lightColor}
-                    </span>
-                  </label>
+                <p className={sectionLabel}>Colors</p>
+                <div className="mt-3 space-y-2.5">
+                  <ColorField label="Foreground" value={darkColor} onChange={setDarkColor} />
+                  <ColorField label="Background" value={lightColor} onChange={setLightColor} />
                 </div>
               </div>
-              <div>
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">Size (px)</p>
-                <select
-                  value={size}
-                  onChange={(e) => setSize(Number(e.target.value))}
-                  className="mt-2 w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
-                >
-                  <option value={256}>256 x 256</option>
-                  <option value={512}>512 x 512</option>
-                  <option value={1024}>1024 x 1024</option>
-                </select>
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">Logo</p>
+              <div className="flex flex-col">
+                <p className={sectionLabel}>Logo</p>
                 {logoUrl ? (
-                  <div className="mt-2 flex items-center gap-2 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5">
-                    <img src={logoUrl} alt="Logo" className="w-5 h-5 rounded object-cover" />
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium flex-1">
-                      Logo added
-                    </span>
+                  <div className="mt-3 flex-1 min-h-[118px] flex flex-col items-center justify-center gap-2 rounded-3xl border-[1.5px] border-dashed border-ink-300 dark:border-ink-600 px-4 py-4">
+                    <img
+                      src={logoUrl}
+                      alt="Logo"
+                      className="w-11 h-11 rounded-xl object-cover bg-ink-50 dark:bg-ink-800"
+                    />
+                    <span className="text-xs font-medium text-ink dark:text-white">Logo added</span>
                     <button
                       onClick={() => setLogoUrl(null)}
                       aria-label="Remove logo"
-                      className="text-slate-400 hover:text-red-500 transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-medium text-ink-500 hover:text-ink hover:bg-ink-50 dark:text-ink-300 dark:hover:text-white dark:hover:bg-white/10 transition-colors"
                     >
                       <X size={12} />
+                      Remove
                     </button>
                   </div>
                 ) : (
-                  <label className="mt-2 w-full flex items-center justify-center gap-1.5 border border-dashed border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-xs font-medium text-slate-500 dark:text-slate-400 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer">
-                    <Plus size={13} />
-                    Add Logo
+                  <label className="mt-3 flex-1 min-h-[118px] flex flex-col items-center justify-center text-center rounded-3xl border-[1.5px] border-dashed border-ink-300 hover:border-ink hover:bg-ink-25 dark:border-ink-600 dark:hover:border-white/60 dark:hover:bg-white/[0.04] px-4 py-4 transition-colors cursor-pointer">
+                    <span className="w-9 h-9 rounded-full bg-ink dark:bg-white flex items-center justify-center">
+                      <UploadCloud size={16} className="text-white dark:text-ink" />
+                    </span>
+                    <span className="mt-2.5 text-xs font-medium text-ink dark:text-white">
+                      Add a logo
+                    </span>
+                    <span className="mt-0.5 text-[11px] text-ink-400">Any image &middot; optional</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -432,30 +418,55 @@ export default function QrGenerator() {
                 )}
               </div>
             </div>
-          </div>
+
+            {/* Size */}
+            <div className="mt-6 pt-6 border-t border-ink-100 dark:border-white/10">
+              <p className={sectionLabel}>Size (px)</p>
+              <Segmented
+                className="mt-3"
+                value={size}
+                onChange={setSize}
+                options={[
+                  { value: 256, label: '256 × 256' },
+                  { value: 512, label: '512 × 512' },
+                  { value: 1024, label: '1024 × 1024' },
+                ]}
+              />
+              <p className="mt-3 text-[11px] text-ink-400">
+                Downloads at {size} × {size} px ({qualityLabel}).
+                {logoUrl && ' Error correction is raised automatically so the code stays scannable with a logo.'}
+              </p>
+            </div>
+
+            <div className="mt-6 flex items-center gap-2 rounded-2xl bg-ink-25 dark:bg-white/[0.04] px-4 py-3 text-[11px] text-ink-500 dark:text-ink-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-ink dark:bg-white shrink-0" />
+              Preview updates as you type — no button needed.
+            </div>
+          </Card>
 
           {/* Recent generated */}
           {recent.length > 0 && (
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Recent Generated
-                </h2>
-                <button
-                  onClick={clearRecent}
-                  className="text-xs text-blue-600 dark:text-blue-400 font-medium hover:underline"
-                >
-                  Clear all
-                </button>
-              </div>
+            <Card className="p-5 sm:p-6">
+              <CardTitle
+                actions={
+                  <button
+                    onClick={clearRecent}
+                    className="px-3.5 py-1.5 rounded-full text-xs font-medium text-ink ring-1 ring-inset ring-ink-150 hover:bg-ink-25 dark:text-white dark:ring-white/20 dark:hover:bg-white/10 transition-colors"
+                  >
+                    Clear all
+                  </button>
+                }
+              >
+                Recent Generated
+              </CardTitle>
               <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {recent.slice(0, 8).map((item) => (
                   <button
                     key={item.id}
                     onClick={() => restoreRecent(item)}
-                    className="border border-slate-200 dark:border-slate-700 rounded-lg p-2.5 hover:border-blue-400 cursor-pointer transition-colors text-left"
+                    className="rounded-[20px] bg-ink-25 dark:bg-ink-800 p-2.5 ring-1 ring-inset ring-transparent hover:ring-ink-300 dark:hover:ring-white/20 cursor-pointer transition text-left"
                   >
-                    <div className="h-16 bg-slate-100 dark:bg-slate-800 rounded-md flex items-center justify-center overflow-hidden">
+                    <div className="h-16 bg-white rounded-xl flex items-center justify-center overflow-hidden">
                       {item.thumb ? (
                         <img
                           src={item.thumb}
@@ -463,89 +474,106 @@ export default function QrGenerator() {
                           className="h-full w-full object-contain"
                         />
                       ) : (
-                        <QrCode size={28} className="text-slate-400 dark:text-slate-500" />
+                        <QrCode size={28} className="text-ink-300" />
                       )}
                     </div>
-                    <p className="mt-2 text-[11px] font-semibold text-slate-800 dark:text-slate-200 truncate">
+                    <p className="mt-2 text-[11px] font-medium text-ink dark:text-white truncate">
                       {item.label}
                     </p>
-                    <p className="text-[10px] text-slate-400 dark:text-slate-500">
-                      {timeAgo(item.time)}
-                    </p>
+                    <p className="text-[10px] text-ink-400">{timeAgo(item.time)}</p>
                   </button>
                 ))}
               </div>
-            </div>
+            </Card>
           )}
         </div>
 
         {/* Right column */}
-        <div className="space-y-5">
+        <div className="space-y-5 lg:sticky lg:top-0">
           {/* Live preview */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
-            <p className="text-[10px] font-bold tracking-[0.15em] text-slate-400 dark:text-slate-500 uppercase">
-              Live Preview
-            </p>
-            <div className="mt-3 border border-slate-200 dark:border-slate-700 rounded-xl p-6 flex items-center justify-center">
-              {preview ? (
-                <img src={preview} alt="QR code preview" className="w-40 h-40 rounded-lg" />
-              ) : (
-                <div className="w-40 h-40 rounded-lg bg-slate-50 dark:bg-slate-800 flex flex-col items-center justify-center gap-2 text-slate-300 dark:text-slate-600">
-                  <QrCode size={56} />
-                  <span className="text-[10px] text-slate-400 dark:text-slate-500">
-                    Start typing to generate
-                  </span>
-                </div>
-              )}
-            </div>
-            <div className="mt-4 flex items-center justify-between text-xs">
-              <span className="text-slate-500 dark:text-slate-400">Quality</span>
-              <span className="font-semibold text-slate-800 dark:text-slate-200">
-                {qualityLabel}
-              </span>
-            </div>
-            <button
-              onClick={downloadPng}
-              disabled={!value || busy}
-              className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          <DarkCard className="p-6">
+            <CardTitle
+              dark
+              actions={
+                <span className="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-medium text-white">
+                  {size} × {size}
+                </span>
+              }
             >
-              <Download size={15} />
-              {busy ? 'Working...' : 'Download PNG'}
-            </button>
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <button
-                onClick={downloadSvg}
-                disabled={!value || busy}
-                className="border border-slate-200 dark:border-slate-700 rounded-lg py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Save as SVG
-              </button>
-              <button
-                onClick={downloadPdf}
-                disabled={!value || busy}
-                className="border border-slate-200 dark:border-slate-700 rounded-lg py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Save as PDF
-              </button>
-            </div>
-          </div>
+              Preview
+            </CardTitle>
 
-          {/* Private processing */}
-          <div className="bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 rounded-xl p-4 flex gap-3">
-            <span className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900 flex items-center justify-center shrink-0">
-              <ShieldCheck size={15} className="text-indigo-600 dark:text-indigo-400" />
-            </span>
-            <div>
-              <p className="text-xs font-bold text-slate-900 dark:text-white">
-                Private Processing
-              </p>
-              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                Your data never leaves your browser. All generation is done locally.
+            <div className="mt-6 flex justify-center">
+              <div className="w-full max-w-[236px] aspect-square rounded-[28px] bg-white p-4 flex items-center justify-center">
+                {preview ? (
+                  <img src={preview} alt="QR code preview" className="w-full h-full rounded-lg" />
+                ) : (
+                  <div className="flex flex-col items-center justify-center gap-2 text-ink-300">
+                    <QrCode size={56} />
+                    <span className="text-[11px] text-ink-400">Start typing to generate</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-4 text-center min-w-0">
+              {value && (
+                <p className="text-sm font-medium text-white truncate">
+                  {buildLabel(tab, fields) || 'QR Code'}
+                </p>
+              )}
+              <p className="mt-0.5 text-[11px] text-ink-300">
+                PNG &middot; {size} × {size} &middot; {qualityLabel} quality
               </p>
             </div>
-          </div>
+
+            <div className="mt-6 flex items-center gap-2">
+              <PillButton
+                variant="light"
+                onClick={downloadPng}
+                disabled={!value || busy}
+                className="flex-1 py-3"
+              >
+                <Download size={15} />
+                {busy ? 'Working...' : 'Download PNG'}
+              </PillButton>
+              <button onClick={downloadSvg} disabled={!value || busy} className={darkOutlineBtn}>
+                SVG
+              </button>
+              <button onClick={downloadPdf} disabled={!value || busy} className={darkOutlineBtn}>
+                PDF
+              </button>
+            </div>
+          </DarkCard>
+
+          <InfoCard icon={ShieldCheck} title="Private Processing">
+            Your data never leaves your browser. All generation is done locally.
+          </InfoCard>
         </div>
       </div>
     </section>
+  )
+}
+
+/** Swatch + label + hex row wrapping a native colour picker. */
+function ColorField({ label, value, onChange }) {
+  return (
+    <label className="flex items-center gap-3 rounded-2xl bg-ink-50 dark:bg-ink-800 px-3 py-2.5 cursor-pointer">
+      <span
+        className="relative w-7 h-7 rounded-lg ring-1 ring-inset ring-ink-150 dark:ring-white/15 shrink-0 overflow-hidden"
+        style={{ backgroundColor: value }}
+      >
+        <input
+          type="color"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+        />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[10px] text-ink-400">{label}</span>
+        <span className="block text-xs font-medium text-ink dark:text-white uppercase">{value}</span>
+      </span>
+    </label>
   )
 }
