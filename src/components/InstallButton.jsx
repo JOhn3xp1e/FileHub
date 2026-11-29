@@ -71,7 +71,7 @@ export default function InstallButton() {
   }
 
   const btnClass =
-    'inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors'
+    'inline-flex items-center gap-2 h-[42px] px-4 sm:px-5 rounded-full bg-ink hover:bg-ink-800 text-white dark:bg-white dark:text-ink dark:hover:bg-ink-100 text-sm font-medium transition-colors'
 
   return (
     <div className="relative" ref={popRef}>
@@ -82,15 +82,15 @@ export default function InstallButton() {
       </button>
 
       {showHelp && (
-        <div className="absolute right-0 mt-2 w-72 z-50 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl p-4 text-left">
+        <div className="absolute right-0 mt-2 w-72 z-50 rounded-2xl bg-white dark:bg-ink-800 ring-1 ring-black/5 dark:ring-white/10 shadow-xl p-4 text-left">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-bold text-slate-900 dark:text-white">
+            <span className="text-sm font-bold text-ink dark:text-white">
               Install FileHub
             </span>
             <button
               onClick={() => setShowHelp(false)}
               aria-label="Close"
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              className="text-ink-400 hover:text-ink dark:hover:text-white"
             >
               <X size={16} />
             </button>
@@ -104,21 +104,21 @@ export default function InstallButton() {
 
 function HelpSteps({ isIosSafari, isIos, isAndroid, isChrome, isEdge }) {
   const liClass = 'flex items-start gap-2'
-  const num = (n) => <span className="font-semibold text-slate-500">{n}.</span>
+  const num = (n) => <span className="font-semibold text-ink-400">{n}.</span>
 
   if (isIosSafari) {
     return (
-      <ol className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+      <ol className="space-y-2 text-xs text-ink-600 dark:text-ink-200">
         <li className={liClass}>
           {num(1)}
           <span className="flex items-center gap-1">
-            Tap the Share button <Share size={14} className="inline text-blue-600" />
+            Tap the Share button <Share size={14} className="inline text-ink dark:text-white" />
           </span>
         </li>
         <li className={liClass}>
           {num(2)}
           <span className="flex items-center gap-1">
-            Choose <b>Add to Home Screen</b> <Plus size={14} className="inline text-blue-600" />
+            Choose <b>Add to Home Screen</b> <Plus size={14} className="inline text-ink dark:text-white" />
           </span>
         </li>
         <li className={liClass}>
@@ -130,9 +130,9 @@ function HelpSteps({ isIosSafari, isIos, isAndroid, isChrome, isEdge }) {
 
   if (isIos) {
     return (
-      <p className="text-xs text-slate-600 dark:text-slate-300">
+      <p className="text-xs text-ink-600 dark:text-ink-200">
         On iPhone &amp; iPad, app install only works in <b>Safari</b>. Open this page
-        in Safari, then tap Share <Share size={13} className="inline text-blue-600" /> →
+        in Safari, then tap Share <Share size={13} className="inline text-ink dark:text-white" /> →
         <b> Add to Home Screen</b>.
       </p>
     )
@@ -140,11 +140,11 @@ function HelpSteps({ isIosSafari, isIos, isAndroid, isChrome, isEdge }) {
 
   if (isAndroid) {
     return (
-      <ol className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+      <ol className="space-y-2 text-xs text-ink-600 dark:text-ink-200">
         <li className={liClass}>
           {num(1)}
           <span className="flex items-center gap-1">
-            Open the browser menu <MoreVertical size={14} className="inline text-blue-600" />
+            Open the browser menu <MoreVertical size={14} className="inline text-ink dark:text-white" />
           </span>
         </li>
         <li className={liClass}>
@@ -156,13 +156,13 @@ function HelpSteps({ isIosSafari, isIos, isAndroid, isChrome, isEdge }) {
 
   if (isChrome || isEdge) {
     return (
-      <div className="text-xs text-slate-600 dark:text-slate-300 space-y-2">
+      <div className="text-xs text-ink-600 dark:text-ink-200 space-y-2">
         <p>
           Click the install icon <span className="font-mono">⊕</span> in the address
           bar, or open the <MoreVertical size={13} className="inline" /> menu →
           <b> {isEdge ? 'Apps → Install this site' : 'Cast, save & share → Install'}</b>.
         </p>
-        <p className="text-slate-400">
+        <p className="text-ink-400">
           Don't see it yet? Refresh the page once and try again.
         </p>
       </div>
@@ -170,7 +170,7 @@ function HelpSteps({ isIosSafari, isIos, isAndroid, isChrome, isEdge }) {
   }
 
   return (
-    <p className="text-xs text-slate-600 dark:text-slate-300">
+    <p className="text-xs text-ink-600 dark:text-ink-200">
       This browser can't install web apps. Open FileHub in <b>Chrome</b> or
       <b> Edge</b> (desktop/Android) or <b>Safari</b> (iPhone/iPad) to install it.
     </p>

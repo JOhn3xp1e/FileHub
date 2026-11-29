@@ -11,41 +11,41 @@ export default function Header({ onMenuClick }) {
   }, [dark])
 
   return (
-    <header className="bg-white dark:bg-[#0B1120] border-b border-slate-200 dark:border-slate-800">
-      <div className="px-6 h-14 flex items-center justify-between">
-        {/* Logo */}
-        <div className="flex items-center gap-1.5">
-          <button
-            aria-label="Open menu"
-            onClick={onMenuClick}
-            className="lg:hidden w-9 h-9 -ml-2 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-          >
-            <Menu size={18} />
-          </button>
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-              <Files size={16} className="text-white" />
-            </div>
-            <span className="text-slate-900 dark:text-white font-bold text-lg tracking-tight">
-              FileHub
-            </span>
-          </Link>
-        </div>
-
-        {/* Right side */}
-        <div className="flex items-center gap-3">
-          <span className="hidden md:inline text-xs font-medium text-slate-400 dark:text-slate-500">
-            Free &bull; No uploads &bull; No sign-up
+    <header className="shrink-0 px-4 sm:px-6 lg:px-0 h-16 lg:h-[60px] flex items-center justify-between gap-3">
+      {/* Phones/tablets: menu button + logo (the sidebar holds the logo on desktop) */}
+      <div className="flex items-center gap-1.5 lg:hidden">
+        <button
+          aria-label="Open menu"
+          onClick={onMenuClick}
+          className="w-10 h-10 -ml-2 rounded-full flex items-center justify-center text-ink dark:text-white hover:bg-white/60 dark:hover:bg-white/10 transition-colors"
+        >
+          <Menu size={19} />
+        </button>
+        <Link to="/" className="flex items-center gap-2.5">
+          <span className="w-8 h-8 bg-ink dark:bg-white rounded-[10px] flex items-center justify-center">
+            <Files size={16} className="text-white dark:text-ink" />
           </span>
-          <InstallButton />
-          <button
-            aria-label="Toggle theme"
-            onClick={() => setDark((d) => !d)}
-            className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors"
-          >
-            {dark ? <Sun size={15} /> : <Moon size={15} />}
-          </button>
-        </div>
+          <span className="text-ink dark:text-white font-bold text-lg tracking-[-0.03em]">
+            FileHub
+          </span>
+        </Link>
+      </div>
+
+      {/* Desktop: privacy promise on the left */}
+      <p className="hidden lg:flex items-center gap-2 text-xs font-medium text-ink-500 dark:text-ink-300">
+        <span className="w-2 h-2 rounded-full bg-ink dark:bg-white" />
+        Free &bull; No uploads &bull; No sign-up
+      </p>
+
+      <div className="flex items-center gap-2.5">
+        <InstallButton />
+        <button
+          aria-label="Toggle theme"
+          onClick={() => setDark((d) => !d)}
+          className="w-[42px] h-[42px] rounded-full bg-white dark:bg-ink-800 hover:bg-ink-50 dark:hover:bg-ink-700 flex items-center justify-center text-ink dark:text-white transition-colors"
+        >
+          {dark ? <Sun size={17} /> : <Moon size={17} />}
+        </button>
       </div>
     </header>
   )

@@ -483,27 +483,33 @@ function App() {
   }, [pathname])
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-[#0B1120]">
-      <Header onMenuClick={() => setSidebarOpen(true)} />
-      <div className="flex flex-1 overflow-hidden">
+    // Outer gradient (from body) → frosted glass container on desktop → white
+    // sidebar card + main column. On phones the glass frame is dropped and the
+    // sidebar becomes a drawer.
+    <div className="h-[100dvh] flex lg:p-6">
+      <div className="flex-1 flex min-h-0 min-w-0 lg:gap-8 lg:p-6 lg:rounded-5xl lg:bg-white/40 lg:dark:bg-white/[0.04] lg:backdrop-blur-2xl lg:border lg:border-white/80 lg:dark:border-white/10 lg:shadow-glass">
         <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-        <main ref={mainRef} className="flex-1 overflow-y-auto">
-          <Routes>
-            <Route path="/" element={<Navigate to="/pdf-merge" replace />} />
-            {tools.map((tool) => (
-              // key forces a remount when switching between routes that share
-              // a component type, so one tool's files never leak into another
-              <Route
-                key={tool.id}
-                path={`/${tool.id}`}
-                element={<ToolPage key={tool.id} tool={tool} />}
-              />
-            ))}
-            <Route path="*" element={<Navigate to="/pdf-merge" replace />} />
-          </Routes>
-        </main>
+        <div className="flex-1 min-w-0 flex flex-col min-h-0">
+          <Header onMenuClick={() => setSidebarOpen(true)} />
+          {/* Negative margin + padding gives card shadows room inside the scroller */}
+          <main ref={mainRef} className="flex-1 overflow-y-auto lg:-mx-5 lg:px-5">
+            <Routes>
+              <Route path="/" element={<Navigate to="/pdf-merge" replace />} />
+              {tools.map((tool) => (
+                // key forces a remount when switching between routes that share
+                // a component type, so one tool's files never leak into another
+                <Route
+                  key={tool.id}
+                  path={`/${tool.id}`}
+                  element={<ToolPage key={tool.id} tool={tool} />}
+                />
+              ))}
+              <Route path="*" element={<Navigate to="/pdf-merge" replace />} />
+            </Routes>
+            <Footer />
+          </main>
+        </div>
       </div>
-      <Footer />
     </div>
   )
 }

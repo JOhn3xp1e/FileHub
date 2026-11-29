@@ -10,6 +10,14 @@
 
 body {
   font-family: 'Inter', system-ui, sans-serif;
-  background-color: #f1f5f9;
+  /* Soft grey gradient behind the glass app container */
+  background: linear-gradient(135deg, #ededf0 0%, #d6d6da 55%, #bdbdc2 100%) fixed;
+  color: #1c1c1e;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
+}
+
+.dark body {
+  background: linear-gradient(135deg, #1a1a1c 0%, #0f0f10 60%, #050506 100%) fixed;
+  color: #ffffff;
 }

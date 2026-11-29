@@ -87,27 +87,22 @@ function SidebarContent({ onNavigate }) {
   return (
     <>
       {/* Brand */}
-      <div className="px-4 pt-5 pb-2 flex items-center gap-3">
-        <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
-          <Files size={20} className="text-white" />
+      <div className="px-6 pt-6 pb-1 flex items-center gap-2.5">
+        <div className="w-[34px] h-[34px] bg-ink dark:bg-white rounded-[10px] flex items-center justify-center">
+          <Files size={18} className="text-white dark:text-ink" />
         </div>
-        <div>
-          <p className="text-slate-900 dark:text-white font-bold text-sm leading-tight">
-            FileHub
-          </p>
-          <p className="text-slate-400 dark:text-slate-500 text-[10px] tracking-wide uppercase">
-            Local Processing
-          </p>
-        </div>
+        <p className="text-ink dark:text-white font-bold text-[21px] tracking-[-0.03em]">
+          FileHub
+        </p>
       </div>
 
       {/* Navigation */}
       {groups.map(({ label, items }) => (
         <div key={label}>
-          <p className="px-6 mt-5 mb-1.5 text-[10px] font-bold tracking-[0.15em] text-slate-400 dark:text-slate-500 uppercase">
+          <p className="px-6 mt-5 mb-1.5 text-[11px] font-semibold tracking-[0.06em] text-ink-400 uppercase">
             {label}
           </p>
-          <nav className="px-3 space-y-1">
+          <nav className="px-4 space-y-1">
             {items.map(({ id, label: itemLabel, icon: Icon, match }) => (
               <NavLink
                 key={id}
@@ -115,14 +110,14 @@ function SidebarContent({ onNavigate }) {
                 onClick={onNavigate}
                 className={({ isActive }) => {
                   const active = match ? match.some((m) => pathname.includes(m)) : isActive
-                  return `w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                  return `w-full flex items-center gap-3 px-3.5 py-2 rounded-[14px] text-sm font-medium transition-colors ${
                     active
-                      ? 'bg-blue-600 text-white font-medium'
-                      : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-ink text-white dark:bg-white dark:text-ink'
+                      : 'text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-white/5 hover:text-ink dark:hover:text-white'
                   }`
                 }}
               >
-                <Icon size={16} />
+                <Icon size={18} />
                 {itemLabel}
               </NavLink>
             ))}
@@ -133,12 +128,12 @@ function SidebarContent({ onNavigate }) {
       <div className="flex-1 min-h-6" />
 
       {/* Bottom */}
-      <div className="px-4 pb-5">
+      <div className="px-4 pb-5 pt-2">
         <a
           href="mailto:johnexpie14@gmail.com"
-          className="flex items-center gap-2.5 px-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+          className="flex items-center gap-3 px-3.5 py-2 rounded-[14px] text-sm font-medium text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-white/5 hover:text-ink dark:hover:text-white transition-colors"
         >
-          <Headphones size={15} />
+          <Headphones size={18} />
           Support
         </a>
       </div>
@@ -158,7 +153,7 @@ export default function Sidebar({ open, onClose }) {
   return (
     <>
       {/* Desktop rail */}
-      <aside className="hidden lg:flex w-60 shrink-0 flex-col bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 overflow-y-auto">
+      <aside className="hidden lg:flex w-60 shrink-0 flex-col bg-white dark:bg-ink rounded-[30px] shadow-card dark:ring-1 dark:ring-white/5 overflow-y-auto">
         <SidebarContent />
       </aside>
 
@@ -174,14 +169,14 @@ export default function Sidebar({ open, onClose }) {
           }`}
         />
         <aside
-          className={`absolute inset-y-0 left-0 w-72 max-w-[85vw] flex flex-col bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 overflow-y-auto shadow-2xl transition-transform duration-300 ease-out ${
+          className={`absolute inset-y-0 left-0 w-72 max-w-[85vw] flex flex-col bg-white dark:bg-ink rounded-r-[30px] overflow-y-auto shadow-2xl transition-transform duration-300 ease-out ${
             open ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
           <button
             aria-label="Close menu"
             onClick={onClose}
-            className="absolute top-4 right-3 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="absolute top-6 right-4 w-9 h-9 rounded-full flex items-center justify-center text-ink-400 hover:text-ink dark:hover:text-white hover:bg-ink-50 dark:hover:bg-white/10 transition-colors"
           >
             <X size={16} />
           </button>
