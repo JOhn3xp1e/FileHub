@@ -1,6 +1,43 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// The public address search engines should index. Used for canonical links,
+// sitemap.xml and robots.txt — change it here when moving to a custom domain.
+const SITE_URL = 'https://filehubb.johnexpie14.workers.dev'
+
+// Emits sitemap.xml and robots.txt at build time, with one URL per tool route
+// read straight from the `tools` array in src/App.jsx, so new tools are listed
+// automatically. Also puts the homepage canonical link into index.html.
+function seoFiles() {
+  return {
+    name: 'filehub-seo-files',
+    transformIndexHtml: (html) =>
+      html.replace('</title>', `</title>\n    <link rel="canonical" href="${SITE_URL}/" />`),
+    generateBundle() {
+      const src = readFileSync(new URL('./src/App.jsx', import.meta.url), 'utf8')
+      const start = src.indexOf('const tools = [')
+      const block = src.slice(start, src.indexOf('\n]\n', start))
+      const ids = [...block.matchAll(/^\s*(?:\{\s*)?id: '([a-z0-9-]+)'/gm)].map((m) => m[1])
+      if (start < 0 || ids.length < 10) {
+        this.error(`seoFiles: found only ${ids.length} tool routes in src/App.jsx`)
+      }
+      const urls = ['/', ...ids.map((id) => `/${id}`)]
+      const sitemap =
+        '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        urls.map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`).join('\n') +
+        '\n</urlset>\n'
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap })
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+      })
+    },
+  }
+}
 
 // Cross-origin isolation enables SharedArrayBuffer, which the
 // multithreaded ffmpeg core needs. Mirrored for production in vercel.json
@@ -11,8 +48,10 @@ const isolationHeaders = {
 }
 
 export default defineConfig({
+  define: { __SITE_URL__: JSON.stringify(SITE_URL) },
   plugins: [
     react(),
+    seoFiles(),
     VitePWA({
       // Ship updates silently: a new deploy refreshes the cached app on the
       // next visit without the user having to do anything.
@@ -45,6 +84,8 @@ export default defineConfig({
         globIgnores: ['**/*.wasm'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',
+        // Real files, not app routes — never answer them with the app shell
+        navigateFallbackDenylist: [/^\/(sitemap\.xml|robots\.txt|google[0-9a-f]+\.html)$/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         runtimeCaching: [

@@ -464,12 +464,17 @@ function metaOf(config) {
   return { title: config.title, description: config.description }
 }
 
+// Per-route title, description and canonical URL (SITE_URL lives in
+// vite.config.js), so every tool is its own landing page for search engines.
+function setPageMeta(title, description, path) {
+  document.title = title
+  document.querySelector('meta[name="description"]')?.setAttribute('content', description)
+  document.querySelector('link[rel="canonical"]')?.setAttribute('href', `${__SITE_URL__}${path}`)
+}
+
 function ToolPage({ tool }) {
   useEffect(() => {
-    document.title = `${tool.title} | FileHub`
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute('content', tool.description)
+    setPageMeta(`${tool.title} | FileHub`, tool.description, `/${tool.id}`)
     recordVisit(tool.id)
   }, [tool])
   return tool.element
@@ -477,13 +482,11 @@ function ToolPage({ tool }) {
 
 function DashboardPage() {
   useEffect(() => {
-    document.title = 'FileHub — Free File Converter, PDF & Student Tools'
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute(
-        'content',
-        'Convert, compress and organize images, PDFs, video and audio right in your browser. Free, no uploads, no sign-up.'
-      )
+    setPageMeta(
+      'FileHub — Free File Converter, PDF & Student Tools',
+      'Convert, compress and organize images, PDFs, video and audio right in your browser. Free, no uploads, no sign-up.',
+      '/'
+    )
   }, [])
   return <Dashboard />
 }
